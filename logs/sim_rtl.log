@@ -1,0 +1,112 @@
+Questa Lattice OEM Edition-64 qrun 2025.2 Utility 2025.05 May 31 2025
+Start time: 16:57:54 on Dec 07,2026
+qrun -mfcu=macro -sv -L work "+libext+.v+.sv" -l sim.log -reflib /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -reflib /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 -vlog.options -timescale 1ns/1ps -end -vopt.options -suppress vopt-7033,vopt-14436 -end -top tb_i2c_cfg -vsim.options -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -end -f .run_sim_f/oem_rtl_filelist.f 
+** Note: (qrun-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
+Creating library 'qrun.out/work'.
+Questa Lattice OEM Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+Start time: 16:57:54 on Dec 07,2026
+vlog -mfcu=macro -sv -L work "+libext+.v+.sv" -timescale 1ns/1ps -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 /mnt/tools/lscc/diamond/3.14/cae_library/simulation/verilog/machxo3l/OSCH.v /mnt/lscc/devel/Claude/I2C_Config/src/rtl/I2C2WB_bridge.v /mnt/lscc/devel/Claude/I2C_Config/src/rtl/i2c_cfg_core.sv /mnt/lscc/devel/Claude/I2C_Config/src/rtl/i2c_cfg_golden.sv /mnt/lscc/devel/Claude/I2C_Config/src/rtl/i2c_cfg_primary_a.sv /mnt/lscc/devel/Claude/I2C_Config/src/rtl/i2c_cfg_primary_b.sv /mnt/lscc/devel/Claude/I2C_Config/src/tb/cfg_wb_model.sv /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_i2c_cfg.sv -work qrun.out/work -statslog qrun.out/stats_log -csession=incr 
+** Note: (vlog-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
+-- Compiling module OSCH
+-- Compiling module I2C2WB_bridge
+-- Compiling module i2c_cfg_core
+-- Compiling module i2c_cfg_golden
+-- Compiling module i2c_cfg_primary_a
+-- Compiling module i2c_cfg_primary_b
+-- Compiling module config_EFB
+-- Compiling module tb_i2c_cfg
+
+Top level modules:
+	i2c_cfg_golden
+	i2c_cfg_primary_b
+	tb_i2c_cfg
+End time: 16:57:54 on Dec 07,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0
+Questa Lattice OEM Edition-64 vopt 2025.2 Compiler 2025.05 May 31 2025
+Start time: 16:57:54 on Dec 07,2026
+vopt -mfcu=macro -L work "+libext+.v+.sv" -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 tb_i2c_cfg -suppress vopt-7033,vopt-14436 -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3 
+** Note: (vopt-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
+
+Top level modules:
+	tb_i2c_cfg
+
+Analyzing design...
+-- Loading module tb_i2c_cfg
+-- Loading module i2c_cfg_primary_a
+-- Loading module i2c_cfg_core
+-- Loading module OSCH
+-- Loading module I2C2WB_bridge
+-- Loading module config_EFB
+Optimizing 6 design-units (inlining 4/5 module instances, 1/1 cell instances):
+-- Inlining module OSCH(fast)
+-- Inlining module I2C2WB_bridge(fast)
+-- Inlining module config_EFB(fast)
+-- Inlining module i2c_cfg_core(fast)
+-- Inlining module i2c_cfg_primary_a(fast)
+-- Optimizing module tb_i2c_cfg(fast)
+Optimized design name is qrun_opt
+End time: 16:57:54 on Dec 07,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0
+# ** Note: (vsim-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
+# vsim -L work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 -lib qrun.out/work -c -do "run -all; quit -f" -statslog qrun.out/stats_log qrun_opt -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -appendlog -l sim.log 
+# Start time: 16:57:54 on Dec 07,2026
+# //  Questa Lattice OEM Edition-64
+# //  Version 2025.2 linux_x86_64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_i2c_cfg(fast)
+# run -all
+# 
+#              5000000 ===== run at 100 kHz =====
+#            955000000   T1 IDCODE = 612be043 (ok)
+#           1085000000   T2 address 0x41 ignored (ok)
+#           2035000000   T3 USERCODE = 50524d41 (ok)
+#           5645000000   not busy after erase (4 polls)
+#           8745000000   not busy after page 0 (1 polls)
+#          11355000000   not busy after page 1 (1 polls)
+#          13965000000   not busy after page 2 (1 polls)
+#          16575000000   not busy after page 3 (1 polls)
+#          18105000000   not busy after USERCODE (1 polls)
+#          29625000000   T4 single-page read-back of 4 pages matches (ok)
+#          32875000000   not busy after DONE (1 polls)
+#          35665000000   T4 USERCODE after update = 50524d42 (ok)
+# 
+#          36065000000 ===== run at 400 kHz =====
+#          36302500000   T1 IDCODE = 612be043 (ok)
+#          36335000000   T2 address 0x41 ignored (ok)
+#          36572500000   T3 USERCODE = 50524d41 (ok)
+#          39175000000   not busy after erase (14 polls)
+#          40290000000   not busy after page 0 (3 polls)
+#          41282500000   not busy after page 1 (3 polls)
+#          42275000000   not busy after page 2 (3 polls)
+#          43267500000   not busy after page 3 (3 polls)
+#          43990000000   not busy after USERCODE (3 polls)
+#          46870000000   T4 single-page read-back of 4 pages matches (ok)
+#          48022500000   not busy after DONE (3 polls)
+#          48720000000   T4 USERCODE after update = 50524d42 (ok)
+#          48820000000 polls that returned busy: 28
+# 
+#          48820000000 frames received by the EFB model: 94
+# TEST PASSED
+# ** Note: $finish    : /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_i2c_cfg.sv(259)
+#    Time: 48820 us  Iteration: 0  Instance: /tb_i2c_cfg
+# End time: 16:57:55 on Dec 07,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+End time: 16:57:55 on Dec 07,2026, Elapsed time: 0:00:01
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vlog: Errors:   0, Warnings:   0
+    vopt: Errors:   0, Warnings:   0
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   0
