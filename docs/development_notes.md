@@ -115,7 +115,52 @@ Board: MachXO3-9400 Development Board (FPGA-EB-02004 rev 1.2). Facts also record
 - LEDs D1..D8 are on balls D1, E2, E3, F4, E1, F1, G3, G4 (bank 5, 3.3 V) and light when driven
   low (Table 7.3).
 - SPI flash U6: Cypress S25FL116K0XMFI04, 16 Mbit, chip select CSSPIN (AA3).
+  - JP8 (labelled "Flash CS" on the board) connects CSSPIN to the U6 CS#. It was NOT fitted on
+    2026-12-09 (user), so the flash cannot be selected. It must be fitted for SPI flash programming
+    and for the golden image to boot (dual boot).
 
 ## 6. Open items
 
 See [design_plan.md](design_plan.md), Section 6 (O1, closed: Feature Row over JTAG), and the hardware tests H0 to H6.
+
+## 7. Hardware test H0 (2026-12-09)
+
+- IDCODE (read-only, `radiant_device_detect`): `FTUSB-0` (FT2232H `FT_XO33CYK16`, channel A) reads
+  `0x612BE043`, LCMXO3LF-9400C.
+- SPI flash programming with the Radiant Programmer 2026.1.1 (`programmerc`,
+  `scripts/xcf/run_xcf.tcl`, chain file `scripts/xcf/golden_spi_ftusb0.xcf`, adapted from a
+  Diamond 3.12 MachXO3LF-9400C + S25FL116K chain file). Output: `logs/h0_program.log`.
+  - Radiant needs `<Comm>JTAG2SPI</Comm>`, memory type `External SPI Flash Memory (SPI FLASH)`,
+    operation `Erase,Program,Verify`, access mode `Direct Programming`. The FPGA loader operation
+    `Enable SPI` is defined only under memory type `Static Random Access Memory (SRAM)`, access
+    mode `Direct Programming` (`XO3LF.svp` action 117: shadow Feature Row MSPI enable, then SRAM
+    erase).
+  - Result: `Enable SPI` completed ("Operation Done. No errors."), then the flash ID check failed
+    (`Received TDO(000000000)`, expected `0x15` in bits 32..25: "Failed to read the device's ID ...
+    TCK Divider Setting value to 3 or more"). Nothing in the SPI flash or the internal flash was
+    erased or written. The FPGA SRAM was erased by `Enable SPI`.
+- Retry at TCK divider 10 (2.73 MHz, `<TCKDelay>10</TCKDelay>`, `logs/h0_program_tck10.log`): the
+  same result (`Received TDO(000000000)`). The first run was already at divider 5 (5 MHz). TCK
+  speed is therefore unlikely to be the cause: the flash does not answer at all (SPISO low).
+- Board facts to check (FPGA-EB-02004 schematic): U6 is reached through R72 (SISPI-SDI), R73
+  (SDO-SPISO) and R74 (MCLK-SCK), with CSSPIN (AA3) on CS#; a jumper JP8 appears next to the U6
+  WP#/CS# nets and its role is not described in the guide text. FPGA-TN-02055 Section 5.2 requires
+  a 1 kOhm pull-up on MCLK for JTAG to MSPI pass-through.
+- Cause (2026-12-09): JP8 ("Flash CS") is not fitted (user), so CSSPIN does not reach the flash
+  CS# and the flash never answers. This explains the all-zero ID at both TCK speeds.
+- Run with JP8 fitted (2026-12-09 19:25, 2.73 MHz, `logs/h0_program_jp8.log`): `Enable SPI` and
+  the flash ID check passed; the run then stayed in "Erasing..." until the 600 s limit stopped
+  `programmerc` (19:35:08). Nothing was verified.
+- Cause found in the flash algorithm (`programmer/data/vmdata/database/flash/M45PE80_Algo_JTAG2SPI.svp`,
+  `FUNCTION ERASE`, used for the S25FL116K): the sector count is
+  `(END_ADDRESS/65536 + 1, but 2 is replaced by 1) - START_ADDRESS/65536`. For a single sector at
+  0x010000 (end 0x010000 or 0x01FFFF) this gives `1 - 1 = 0`, and `REPEAT 0` is the algorithm's
+  "repeat over the data" form, so the loop of 1 s sector erases did not end as intended. The
+  replacement of 2 by 1 only suits a single sector at address 0. The SPI flash contents after this
+  run are unknown (sectors may have been erased); the internal flash was not touched.
+- Fix: `EndAddress` 0x0002FFFF gives `3 - 1 = 2` sectors (0x010000 and 0x020000; the image is
+  35728 bytes, sector 0x020000 is unused).
+- Result (2026-12-09 19:44, `logs/h0_program_end2.log`): `Enable SPI` done, flash ID checked,
+  erase (2 sectors), program and verify of `lscc/golden/i2c_cfg_golden.bit` at 0x010000:
+  "Operation Done. No Error", "Operation: successful", 7 s in total at 2.73 MHz; `pgr_program run`
+  returned 0. H0 passed. The golden image boots only when the internal flash fails (H4, H6).

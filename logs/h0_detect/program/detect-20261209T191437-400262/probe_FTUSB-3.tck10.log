@@ -1,0 +1,18 @@
+			Lattice Semiconductor Corporation.
+			Lattice Programmer Radiant Software (64-bit) 2026.1.1.229.0  Patch Version(s) 34539 Command Line Encryption (Database Version R2026.1)
+
+
+
+System Information:
+-----------------------------------------------------
+Linux LinuxBox 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+Begin of Operation : 12-09-2026 Wed 19:14:54
+Board with FTDI USB Host Chip detected.
+
+
+Frequency setting= 2727272 Hz
+Check configuration setup: Start.
+Device#1 LFMXO5-25P: Failed to verify the ID 
+(Expected: 0x00000001 Read: 0x00000000).
+Check configuration setup: Unsuccessful.
+End of Operation : 12-09-2026 Wed 19:14:57

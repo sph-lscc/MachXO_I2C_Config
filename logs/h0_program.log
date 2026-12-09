@@ -1,0 +1,31 @@
+open: 0 XCF file opened successfully.
+
+set: 0 pgr_program settings updated successfully.
+ERROR: pgr_program failed.
+run: 1 
+=== programmer.log (new lines)
+Begin of Operation : 12-09-2026 Wed 19:16:47
+Board with FTDI USB Host Chip detected.
+
+
+Frequency setting= 5000000 Hz
+Check configuration setup: Start.
+JTAG Chain Verification. No Errors.
+Check configuration setup: Successful.
+Device1 LCMXO3LF-9400C: LCMXO3LF-9400C: Enable SPI
+Execution time: 00 min : 04 sec
+Operation Done. No errors.
+Device1 LCMXO3LF-9400C: S25FL116K: Erase,Program,Verify
+Initializing...
+IDCode Checking...
+
+SDR 33   TDI(0000000F9)
+Expected TDO(151FFFFFF)
+Expected MASK(1FE000000)
+Received TDO(000000000)
+Bits Errors...
+Verification Error...when Processing function: 'CHECK_ID'
+Failed to read the device's ID.
+Please set the custom TCK Divider Setting value to 3 or more and try again...
+Operation: unsuccessful.
+End of Operation : 12-09-2026 Wed 19:16:59

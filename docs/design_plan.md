@@ -69,7 +69,7 @@ D8 blinks in every image.
 | :-- | :-- | :-- | :-- |
 | S1 | RTL simulation: soft target at 100 and 400 kHz against an EFB WISHBONE model; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | Passed |
 | B1 | Diamond build of the three images, timing met | - | Passed |
-| H0 | JTAG: IDCODE, program golden into SPI flash at 0x010000 | JTAG | To do |
+| H0 | JTAG: IDCODE, program golden into SPI flash at 0x010000 | JTAG, JP8 (Flash CS) | Passed 2026-12-09 (IDCODE 0x612BE043; erase, program, verify of the golden image; `scripts/xcf/golden_spi_ftusb0.xcf`) |
 | H1 | Bus scan and IDCODE through the hardened port on a blank device | JP10 | To do |
 | H2 | Program `primary_a` CFG through the hardened port (0x40) with `--verify`, no REFRESH; program the Feature Row of `primary_a` over JTAG; then REFRESH and read USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
 | H3 | Program `primary_b` through the soft target (0x40, same tool), REFRESH, USERCODE `PRMB` | JP10 | To do |

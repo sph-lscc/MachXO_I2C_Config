@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!DOCTYPE		ispXCF	SYSTEM	"IspXCF.dtd" >
+<ispXCF version="R2026.1 SP1">
+	<Comment></Comment>
+	<Chain>
+		<Comm>JTAG</Comm>
+		<Device>
+			<SelectedProg value="TRUE"/>
+			<Pos>1</Pos>
+			<Vendor>Lattice</Vendor>
+			<Family>LFMXO5</Family>
+			<Name>LFMXO5-25P</Name>
+			<IDCode>0x00000001</IDCode>
+			<Package>All</Package>
+			<PON>LFMXO5-25P</PON>
+			<Bypass>
+				<InstrLen>8</InstrLen>
+				<InstrVal>11111111</InstrVal>
+				<BScanLen>1</BScanLen>
+				<BScanVal>0</BScanVal>
+			</Bypass>
+			<MemoryType>Static Random Access Memory (SRAM)</MemoryType>
+			<Operation>Display ID</Operation>
+			<NVSector	selected="TRUE">
+				<SectorIndex>1</SectorIndex>
+				<SectorName>FlashA</SectorName>
+				<SectorFile></SectorFile>
+				<SectorOper>Display ID</SectorOper>
+				<SectorStartAddr></SectorStartAddr>
+				<SectorEndAddr></SectorEndAddr>
+			</NVSector>
+			<Option>
+				<SVFVendor>JTAG STANDARD</SVFVendor>
+				<IOState>HighZ</IOState>
+				<PreloadLength>362</PreloadLength>
+				<IOVectorData>0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</IOVectorData>
+				<AccessMode>Direct Programming</AccessMode>
+			</Option>
+		</Device>
+	</Chain>
+	<ProjectOptions>
+		<StartTAP>TLR</StartTAP>
+		<EndTAP>TLR</EndTAP>
+		<VerifyUsercode value="FALSE"/>
+		<TCKDelay>10</TCKDelay>
+	</ProjectOptions>
+	<CableOptions>
+		<CableName>USB2</CableName>
+		<PortAdd>FTUSB-3</PortAdd>
+		<USBID>XO3 --- Serial Converter A Location 31C1 Serial FT_XO33CYK16A</USBID>
+		<JTAGPinSetting>
+			TRST	ABSENT;
+			ISPEN	ABSENT;
+		</JTAGPinSetting>
+		<TRSTConnect value="TRUE"/>
+		<ISPENConnect value="TRUE"/>
+	</CableOptions>
+</ispXCF>
