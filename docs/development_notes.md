@@ -95,6 +95,10 @@ Requirement, decisions and test plan: [design_plan.md](design_plan.md).
   - Its first rows appear in that file in this order. The bit-reversed order does not match.
 - The same demo's algorithm file (`.iea`) reads the Feature Row (0xE7) and FEABITS (0xFB) but
   never writes them. It erases CFG and UFM (`0E 0C 00 00`). See design plan open item O1.
+- 2026-12-09, O1 option (b): the `--write-feature-row` option was removed. `program` always erases
+  CFG only (`0E 04 00 00`) and only reports a Feature Row mismatch. Dry run of `primary_b`: erase
+  operand `0x040000`, no `0xE4`/`0xF8`. The JEDEC files carry a Feature Row of 64 zero bits and
+  FEABITS `0x0070`.
 - Dry run (`--dry-run program --jed lscc/primary_b/... --verify --refresh`): 8852 transactions,
   in the expected order.
 
@@ -105,7 +109,7 @@ Board: MachXO3-9400 Development Board (FPGA-EB-02004 rev 1.2). Facts also record
 
 - FT2232H serial `FT_XO33CYK16`: channel A is JTAG (`FTUSB-0`), channel B is I2C (`FTUSB-1`).
   - FTDI_SCL is BCBUS0 and FTDI_SDA is BCBUS2, reaching SCL0/SDA0 only with JP10 installed.
-  - JP10 was not installed on 2026-12-07 (user).
+  - JP10 was not installed on 2026-12-07; installed by 2026-12-09 (user).
 - B12/A12 (PT27C_SCL/PT27D_SDA) are on SCL0/SDA0 through R35/R37 (fitted). K1/K2 and the L-ASC10
   are on the same bus through R98/R97 (fitted).
 - LEDs D1..D8 are on balls D1, E2, E3, F4, E1, F1, G3, G4 (bank 5, 3.3 V) and light when driven
@@ -114,5 +118,4 @@ Board: MachXO3-9400 Development Board (FPGA-EB-02004 rev 1.2). Facts also record
 
 ## 6. Open items
 
-See [design_plan.md](design_plan.md), Section 6 (O1: how the Feature Row is written on a blank
-device), and the hardware tests H0 to H6.
+See [design_plan.md](design_plan.md), Section 6 (O1, closed: Feature Row over JTAG), and the hardware tests H0 to H6.

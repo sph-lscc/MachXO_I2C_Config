@@ -15,7 +15,7 @@ Commands
   scan                          address probe 0x08..0x77 (read one byte with NACK; writes nothing)
   idcode | usercode | status    read-only queries
   featurerow                    read the Feature Row and FEABITS (read-only)
-  program --jed F [--verify] [--refresh] [--write-feature-row]
+  program --jed F [--verify] [--refresh]
                                 transparent-mode update of the configuration flash from a JEDEC file
   verify  --jed F               read back the configuration flash and compare (read-only)
   refresh                       send REFRESH (0x79): the device reloads from its flash
@@ -29,9 +29,9 @@ Procedure choices that keep the two targets identical (see Readme.md, "Host prog
     because multi-page reads return extra undefined and dummy bytes on the hardened I2C port
     but not on the WISHBONE interface (FPGA-TN-02055 Section 8.6, Figure 8.8).
   * Busy is polled with 0xF0 (bit 7); no fixed delays.
-  * The Feature Row is read and compared, and written only with --write-feature-row
-    (the Lattice I2C embedded flow never writes it; its bit order is still to be confirmed on
-    hardware, see docs/development_notes.md).
+  * The Feature Row is read and compared but never written: erase is CFG only (0x0E 04 00 00),
+    and 0xE4/0xF8 are never sent. The Feature Row is programmed once over JTAG (design plan
+    open item O1, option (b), decided 2026-12-09).
 """
 import argparse
 import os
@@ -260,19 +260,16 @@ def verify(x: Xo3Cfg, jed: Jedec):
     return bad == 0
 
 
-def program(x: Xo3Cfg, jed: Jedec, do_verify: bool, write_fr: bool):
+def program(x: Xo3Cfg, jed: Jedec, do_verify: bool):
     print(f"JEDEC    {jed.device}, {len(jed.pages)} configuration pages, "
           f"USERCODE 0x{jed.usercode:08X}")
     check_idcode(x, x.dry)
     x.cmd(0x74, 0x08, 0x00)                                   # enable, transparent, flash
-    same, exp_fr, exp_fea = compare_feature_row(x, jed)
-    if write_fr and not same:
-        erase = 0x06                                          # CFG + Feature Row
-    else:
-        erase = 0x04                                          # CFG only
-        if not same:
-            print("note: Feature Row differs from the JEDEC file and is NOT written "
-                  "(use --write-feature-row)")
+    same, _, _ = compare_feature_row(x, jed)
+    if not same:
+        print("note: Feature Row differs from the JEDEC file; it is not written over I2C. "
+              "Program it over JTAG (design plan O1).")
+    erase = 0x04                                              # CFG only, never the Feature Row
     x.cmd(0x0E, erase, 0x00, 0x00)
     x.wait_busy("erase", timeout=60)
     print(f"erased   operand 0x{erase:02X}0000, status {describe_status(x.status())}")
@@ -286,10 +283,6 @@ def program(x: Xo3Cfg, jed: Jedec, do_verify: bool, write_fr: bool):
     print(f"programmed {len(jed.pages)} pages in {time.monotonic() - t0:.1f} s")
     x.cmd(0xC2, 0, 0, 0, data=jed.usercode.to_bytes(4, "big"))
     x.wait_busy("USERCODE")
-    if erase & 0x02:
-        x.cmd(0xE4, 0, 0, 0, data=exp_fr); x.wait_busy("Feature Row")
-        x.cmd(0xF8, 0, 0, 0, data=exp_fea); x.wait_busy("FEABITS")
-        print("Feature Row and FEABITS written")
     ok = verify(x, jed) if do_verify else True
     if not ok:
         print("verify FAILED: DONE is not programmed; the device keeps its current SRAM image")
@@ -339,7 +332,6 @@ def main() -> int:
     p.add_argument("--jed", required=True)
     p.add_argument("--verify", action="store_true")
     p.add_argument("--refresh", action="store_true")
-    p.add_argument("--write-feature-row", action="store_true")
     p = sub.add_parser("verify")
     p.add_argument("--jed", required=True)
     a = ap.parse_args()
@@ -376,7 +368,7 @@ def main() -> int:
             x.cmd(0xFF, 0xFF, 0xFF, 0xFF)
         elif a.op == "program":
             jed = Jedec(a.jed)
-            rc = 0 if program(x, jed, a.verify, a.write_feature_row) else 1
+            rc = 0 if program(x, jed, a.verify) else 1
             if rc == 0 and a.refresh:
                 try:
                     x.cmd(0x79, 0x00, 0x00)

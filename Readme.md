@@ -88,7 +88,7 @@ running.
 
 Single-page reads are used because multi-page reads return extra bytes on the hardened I2C port
 but not on the WISHBONE interface (FPGA-TN-02055 Section 8.6). The Feature Row is read and
-compared, and written only with `--write-feature-row`.
+compared but never written over I2C; it is programmed once over JTAG.
 
 ## Contents
 
@@ -137,9 +137,11 @@ Parameters of `i2c_cfg_core`: `I2C_ADDR` (7'h40), `LED_PATTERN`, `OSC_FREQ` ("26
 4. **Golden image:** Programmer, SPI flash S25FL116K (JTAG to SPI pass-through), program
    `lscc/golden/i2c_cfg_golden.bit` at address 0x010000.
 5. **Primary image:** fit JP10, erase the device's internal flash including the Feature Row over
-   JTAG (blank device), then:
-   `python3 scripts/xo3_cfg_i2c.py program --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify --refresh`.
-   See open item O1 in [`docs/design_plan.md`](docs/design_plan.md) for the Feature Row.
+   JTAG (blank device), then program the configuration flash through the hardened port:
+   `python3 scripts/xo3_cfg_i2c.py program --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify`.
+   Program the Feature Row of the same `.jed` over JTAG, then send `refresh` (soft target).
+   Do not REFRESH before the Feature Row is written: the hardened port and the soft target would
+   both answer at 0x40. See open item O1 in [`docs/design_plan.md`](docs/design_plan.md).
 6. **Update through the soft target:** the same command with `primary_b`. Pass: `usercode` reports
    `PRMB`.
 
