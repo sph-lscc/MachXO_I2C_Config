@@ -1,0 +1,17 @@
+bus lines (FTDI released): SCL=1 SDA=1/1
+IDCODE   0x712BE043
+erased   operand 0x040000, status 0x00000E09 (DONE=0, enabled=1, busy=0, fail=0, SDM_EN=0, primary_fail=0, BSE=0)
+181 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+status   0x00000109 (DONE=1, enabled=0, busy=0, fail=0, SDM_EN=0, primary_fail=0, BSE=0)
+1 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+refresh sent; bus idle for 300 ms
+after refresh: USERCODE 0x474C4431 'GLD1'
+2 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+status   0x00600100 (DONE=1, enabled=0, busy=0, fail=0, SDM_EN=0, primary_fail=1, BSE=0)
+1 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+IDCODE   0x712BE043
+1 I2C transactions to 0x40

@@ -1,26 +1,28 @@
 Questa Lattice OEM Edition-64 qrun 2025.2 Utility 2025.05 May 31 2025
-Start time: 12:54:45 on Dec 10,2026
+Start time: 16:13:57 on Dec 10,2026
 qrun -mfcu=macro -sv -L work "+libext+.v+.sv" -l sim.log -reflib /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -reflib /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 -vlog.options -timescale 1ns/1ps -end -vopt.options -suppress vopt-7033,vopt-14436 -end -top tb_efb_ack -vsim.options -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -end -f .run_sim_f/oem_efb_ack_filelist.f 
 ** Note: (qrun-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
 Creating library 'qrun.out/work'.
 Questa Lattice OEM Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
-Start time: 12:54:45 on Dec 10,2026
-vlog -mfcu=macro -sv -L work "+libext+.v+.sv" -timescale 1ns/1ps -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 /mnt/lscc/devel/Claude/I2C_Config/src/ip/efb_cfg/rtl/efb_cfg.v /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv -work qrun.out/work -statslog qrun.out/stats_log -csession=incr 
+Start time: 16:13:57 on Dec 10,2026
+vlog -mfcu=macro -sv -L work "+libext+.v+.sv" -timescale 1ns/1ps -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 /mnt/lscc/devel/Claude/I2C_Config/src/ip/efb_cfg/rtl/efb_cfg.v /mnt/lscc/devel/Claude/I2C_Config/src/rtl/wb_one_access.sv /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv -work qrun.out/work -statslog qrun.out/stats_log -csession=incr 
 ** Note: (vlog-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
 -- Compiling module efb_cfg
 -- Compiling module efb_cfg_ipgen_lscc_xo4d_efb
 -- Compiling module efb_cfg_ipgen_lscc_efb
 -- Compiling module efb_cfg_ipgen_lscc_apb2wb
 -- Compiling module efb_cfg_ipgen_lscc_xo4_efb
+-- Compiling module wb_one_access
 -- Compiling module tb_efb_ack
+-- Compiling module tb_wb_delay_slave
 -- Compiling module tb_pur_stub
 
 Top level modules:
 	tb_efb_ack
-End time: 12:54:45 on Dec 10,2026, Elapsed time: 0:00:00
+End time: 16:13:57 on Dec 10,2026, Elapsed time: 0:00:00
 Errors: 0, Warnings: 0
 Questa Lattice OEM Edition-64 vopt 2025.2 Compiler 2025.05 May 31 2025
-Start time: 12:54:45 on Dec 10,2026
+Start time: 16:13:57 on Dec 10,2026
 vopt -mfcu=macro -L work "+libext+.v+.sv" -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 tb_efb_ack -suppress vopt-7033,vopt-14436 -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3 
 ** Note: (vopt-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
 
@@ -33,29 +35,35 @@ Analyzing design...
 -- Loading module tb_pur_stub
 -- Loading module efb_cfg
 -- Loading module efb_cfg_ipgen_lscc_efb
+-- Loading module tb_wb_delay_slave
+-- Loading module wb_one_access
 -- Loading module efb_cfg_ipgen_lscc_xo4_efb
 -- Loading module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.BB
 -- Loading module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.EFB
 -- Loading module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.DW01_incdec
-Optimizing 181 design-units (inlining 445/448 module instances, 12/211 cell instances, 101/101 UDP instances):
+Optimizing 185 design-units (inlining 453/456 module instances, 12/211 cell instances, 101/101 UDP instances):
 -- Inlining module tb_pur_stub(fast)
+-- Inlining module wb_one_access(fast)
 -- Inlining module efb_cfg_ipgen_lscc_xo4_efb(fast)
 -- Inlining module efb_cfg_ipgen_lscc_efb(fast)
 -- Inlining module efb_cfg(fast)
+-- Inlining module tb_wb_delay_slave(fast)
+-- Inlining module tb_wb_delay_slave(fast__1)
+-- Inlining module tb_wb_delay_slave(fast__2)
 -- Optimizing module tb_efb_ack(fast)
-** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(35): (vopt-2685) [TFMPC] - Too few port connections for 'GSR_INST'.  Expected 3, found 1.
-** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(35): (vopt-2718) [TFMPC] - Missing connection for port 'GSROUT'.
-** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(35): (vopt-2718) [TFMPC] - Missing connection for port 'CLK'.
+** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(38): (vopt-2685) [TFMPC] - Too few port connections for 'GSR_INST'.  Expected 3, found 1.
+** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(38): (vopt-2718) [TFMPC] - Missing connection for port 'GSROUT'.
+** Warning: /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(38): (vopt-2718) [TFMPC] - Missing connection for port 'CLK'.
 -- Optimizing module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.GSR(fast)
 -- Optimizing module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.BB(fast)
 -- Inlining module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.DW01_incdec(fast)
 -- Optimizing module /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.EFB(fast)
 Optimized design name is qrun_opt
-End time: 12:54:46 on Dec 10,2026, Elapsed time: 0:00:01
+End time: 16:13:59 on Dec 10,2026, Elapsed time: 0:00:02
 Errors: 0, Warnings: 3
 # ** Note: (vsim-220) '/mnt/tools/lscc/radiant/2026.1.1/questasim/linux_x86_64/../modelsim.ini' is used as the ini file.
 # vsim -L work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/pmi_work -L /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4 -lib qrun.out/work -c -do "run -all; quit -f" -statslog qrun.out/stats_log qrun_opt -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -appendlog -l sim.log 
-# Start time: 12:54:46 on Dec 10,2026
+# Start time: 16:13:59 on Dec 10,2026
 # //  Questa Lattice OEM Edition-64
 # //  Version 2025.2 linux_x86_64 May 31 2025
 # //
@@ -77,38 +85,67 @@ Errors: 0, Warnings: 3
 # Loading /mnt/tools/lscc/radiant/2026.1.1/cae_library/simulation/libs/lfmxo4.EFB(fast)
 # run -all
 # Configuration complete. EFB now in user mode.                 820
-# ---- standard WISHBONE (wait for ack) ----
-#              8366000  wait   W adr 70 dat 80  ack after 2 clocks
-#              8629000  wait   W adr 71 dat e0  ack after 2 clocks
-#              8892000  wait   W adr 71 dat 00  ack after 2 clocks
-#              9155000  wait   W adr 71 dat 00  ack after 2 clocks
-#              9418000  wait   W adr 71 dat 00  ack after 2 clocks
-#              9681000  wait   R adr 73 dat 01  ack after 2 clocks
-#              9945000  wait   R adr 73 dat 2b  ack after 2 clocks
-#             10208000  wait   R adr 73 dat 20  ack after 2 clocks
-#             10471000  wait   R adr 73 dat 43  ack after 2 clocks
-#             10734000  wait   W adr 70 dat 00  ack after 2 clocks
+# ---- part 1: EFB through wb_one_access ----
+#              8366000  path 0 wait   W adr 70 dat 80  ack after 2 clocks
+#              8629000  path 0 wait   W adr 71 dat e0  ack after 2 clocks
+#              8892000  path 0 wait   W adr 71 dat 00  ack after 2 clocks
+#              9155000  path 0 wait   W adr 71 dat 00  ack after 2 clocks
+#              9418000  path 0 wait   W adr 71 dat 00  ack after 2 clocks
+#              9681000  path 0 wait   R adr 73 dat 01  ack after 2 clocks
+#              9945000  path 0 wait   R adr 73 dat 2b  ack after 2 clocks
+#             10208000  path 0 wait   R adr 73 dat 20  ack after 2 clocks
+#             10471000  path 0 wait   R adr 73 dat 43  ack after 2 clocks
+#             10734000  path 0 wait   W adr 70 dat 00  ack after 2 clocks
 # IDCODE (wait for ack)  = 012b2043
-# ---- bridge timing (2 clocks, ack ignored) ----
-#             11147000  bridge W adr 70 dat 80  ack on edge 2
-#             11410000  bridge W adr 71 dat e0  ack on edge 2
-#             11673000  bridge W adr 71 dat 00  ack on edge 2
-#             11936000  bridge W adr 71 dat 00  ack on edge 2
-#             12199000  bridge W adr 71 dat 00  ack on edge 2
-#             12462000  bridge R adr 73 dat 01  ack on edge 2
-#             12726000  bridge R adr 73 dat 2b  ack on edge 2
-#             12989000  bridge R adr 73 dat 20  ack on edge 2
-#             13252000  bridge R adr 73 dat 43  ack on edge 2
-#             13515000  bridge W adr 70 dat 00  ack on edge 2
+#             10997000  path 0 bridge W adr 70 dat 80  ack on edge 2
+#             11260000  path 0 bridge W adr 71 dat e0  ack on edge 2
+#             11524000  path 0 bridge W adr 71 dat 00  ack on edge 2
+#             11787000  path 0 bridge W adr 71 dat 00  ack on edge 2
+#             12050000  path 0 bridge W adr 71 dat 00  ack on edge 2
+#             12313000  path 0 bridge R adr 73 dat 01  ack on edge 2
+#             12576000  path 0 bridge R adr 73 dat 2b  ack on edge 2
+#             12839000  path 0 bridge R adr 73 dat 20  ack on edge 2
+#             13103000  path 0 bridge R adr 73 dat 43  ack on edge 2
+#             13366000  path 0 bridge W adr 70 dat 00  ack on edge 2
 # IDCODE (bridge timing) = 012b2043
-# bridge accesses 10: ack on edge 1 (double access) 0, no ack on edge 2 0, ack after STB 0
-# waited accesses longer than 2 clocks 0
+# EFB accesses: 20 for 20 strobes; acknowledged on edge 1: 0, edge 2: 10, not by edge 2: 0; error flag 0
+# ---- part 2: slave with acknowledge after 1, 2, 3 clocks ----
+#             13629000  path 1 bridge W adr 71 dat 11  ack on edge 1
+#             13892000  path 1 bridge W adr 71 dat 22  ack on edge 1
+#             14155000  path 1 bridge W adr 71 dat 33  ack on edge 1
+#             14418000  path 1 bridge R adr 73 dat a0  ack on edge 1
+#             14681000  path 1 bridge R adr 73 dat a1  ack on edge 1
+#             14945000  path 1 bridge R adr 73 dat a2  ack on edge 1
+# path 1: 6 slave accesses for 6 strobes, writes '{17, 34, 51}, reads a0 a1 a2, error flag 0 ->     correct
+#             15208000  path 2 bridge W adr 71 dat 11  ack on edge 2
+#             15471000  path 2 bridge W adr 71 dat 22  ack on edge 2
+#             15734000  path 2 bridge W adr 71 dat 33  ack on edge 2
+#             15997000  path 2 bridge R adr 73 dat a0  ack on edge 2
+#             16260000  path 2 bridge R adr 73 dat a1  ack on edge 2
+#             16524000  path 2 bridge R adr 73 dat a2  ack on edge 2
+# path 2: 6 slave accesses for 6 strobes, writes '{17, 34, 51}, reads a0 a1 a2, error flag 0 ->     correct
+#             16787000  path 3 bridge W adr 71 dat 11  ack on edge 0
+#             17050000  path 3 bridge W adr 71 dat 22  ack on edge 0
+#             17313000  path 3 bridge W adr 71 dat 33  ack on edge 0
+#             17576000  path 3 bridge R adr 73 dat 00  ack on edge 0
+#             17839000  path 3 bridge R adr 73 dat 00  ack on edge 0
+#             18103000  path 3 bridge R adr 73 dat 00  ack on edge 0
+# path 3: 0 slave accesses for 6 strobes, writes '{}, reads 00 00 00, error flag 1 -> NOT correct
+# ---- part 3: negative control, 1-clock slave without adapter ----
+#             18366000  path 4 bridge W adr 71 dat 11  ack on edge 1
+#             18629000  path 4 bridge W adr 71 dat 22  ack on edge 1
+#             18892000  path 4 bridge W adr 71 dat 33  ack on edge 1
+#             19155000  path 4 bridge R adr 73 dat a1  ack on edge 1
+#             19418000  path 4 bridge R adr 73 dat a3  ack on edge 1
+#             19681000  path 4 bridge R adr 73 dat a5  ack on edge 1
+# path 4: 12 slave accesses for 6 strobes, writes '{17, 17, 34, 34, 51, 51}, reads a1 a3 a5, error flag 0 -> NOT correct
+# double access detected, as expected
 # TEST PASSED
-# ** Note: $finish    : /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(136)
-#    Time: 13515043 ps  Iteration: 1  Instance: /tb_efb_ack
-# End time: 12:54:47 on Dec 10,2026, Elapsed time: 0:00:01
+# ** Note: $finish    : /mnt/lscc/devel/Claude/I2C_Config/src/tb/tb_efb_ack.sv(214)
+#    Time: 19830835 ps  Iteration: 1  Instance: /tb_efb_ack
+# End time: 16:13:59 on Dec 10,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
-End time: 12:54:47 on Dec 10,2026, Elapsed time: 0:00:02
+End time: 16:13:59 on Dec 10,2026, Elapsed time: 0:00:02
 *** Summary *********************************************
     qrun: Errors:   0, Warnings:   0
     vlog: Errors:   0, Warnings:   0

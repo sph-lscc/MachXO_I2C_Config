@@ -1,0 +1,24 @@
+bus lines (FTDI released): SCL=1 SDA=1/1
+JEDEC    LFMXO4-110HC-5BBG484, 2256 configuration pages, USERCODE 0x50524D41
+IDCODE   0x712BE043
+Feature Row device 0000000000000000 / FEABITS 0e20; JEDEC 0000000000000000 / 0e20 -> same
+erased   operand 0x040000, status 0x00600E09 (DONE=0, enabled=1, busy=0, fail=0, SDM_EN=0, primary_fail=1, BSE=0)
+  256 pages, 9.0 s
+  512 pages, 18.0 s
+  768 pages, 26.9 s
+  1024 pages, 35.9 s
+  1280 pages, 45.0 s
+  1536 pages, 54.0 s
+  1792 pages, 63.0 s
+  2048 pages, 71.9 s
+programmed 2256 pages in 79.2 s
+verify: 2256 pages, 0 different
+status   0x00680F09 (DONE=1, enabled=1, busy=0, fail=0, SDM_EN=1, primary_fail=1, BSE=0)
+9213 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+refresh sent; bus idle for 300 ms
+after refresh: USERCODE 0x50524D41 'PRMA'
+2 I2C transactions to 0x40
+bus lines (FTDI released): SCL=1 SDA=1/1
+status   0x00080100 (DONE=1, enabled=0, busy=0, fail=0, SDM_EN=1, primary_fail=0, BSE=0)
+1 I2C transactions to 0x40

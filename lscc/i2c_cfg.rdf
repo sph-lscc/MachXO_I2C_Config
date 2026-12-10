@@ -6,6 +6,9 @@
         <Source name="../src/rtl/I2C2WB_bridge.v" type="Verilog" type_short="Verilog">
             <Options/>
         </Source>
+        <Source name="../src/rtl/wb_one_access.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
+        </Source>
         <Source name="../src/rtl/i2c_cfg_core.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>
         </Source>
@@ -27,6 +30,9 @@
         <Source name="../src/rtl/I2C2WB_bridge.v" type="Verilog" type_short="Verilog">
             <Options/>
         </Source>
+        <Source name="../src/rtl/wb_one_access.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
+        </Source>
         <Source name="../src/rtl/i2c_cfg_core.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>
         </Source>
@@ -47,6 +53,9 @@
         <Options top="i2c_cfg_primary_b"/>
         <Source name="../src/rtl/I2C2WB_bridge.v" type="Verilog" type_short="Verilog">
             <Options/>
+        </Source>
+        <Source name="../src/rtl/wb_one_access.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
         </Source>
         <Source name="../src/rtl/i2c_cfg_core.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>

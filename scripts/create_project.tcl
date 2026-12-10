@@ -11,6 +11,7 @@ prj_create_impl primary_b -dir primary_b -synthesis synplify
 
 set common [list \
     $ROOT/src/rtl/I2C2WB_bridge.v \
+    $ROOT/src/rtl/wb_one_access.sv \
     $ROOT/src/rtl/i2c_cfg_core.sv \
     $ROOT/src/ip/efb_cfg/efb_cfg.ipx \
     $ROOT/src/cst/i2c_cfg.sdc]
