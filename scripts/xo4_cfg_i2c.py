@@ -7,11 +7,16 @@ same byte sequence for either; only --addr differs (both are 0x40 in this design
 Transport: FT2232H channel B on the MachXO4 Development Board (FPGA-EB-02073). FTDI_SCL is
 BDBUS0 and FTDI_SDA is BDBUS1/BDBUS2 (the standard MPSSE I2C wiring, through R23..R25 and the
 U10/U11 switches), connected to SCL0/SDA0 (balls B12/A12) only when jumper JP10 is installed
-(LED D57 on). The tool uses pyftdi's I2cController on interface 2. Clock stretching is not
-supported (neither target stretches).
+(LED D57 on). The tool uses pyftdi's I2cController on interface 2. pyftdi drives SCL from the
+FT2232H and cannot follow clock stretching. The hardened configuration I2C target does stretch
+SCL: on the blank device a read probe at 0x40 (a "blind read", which FPGA-TN-02393 Section 6.5
+says to avoid) left it holding SCL low until power-off (development notes, T2). The tool
+therefore never reads without first sending a command, and checks that SCL and SDA are both
+idle high (FTDI pins released) before it opens the bus; it stops with an error otherwise.
 
 Commands
-  scan                          address probe 0x08..0x77 (read one byte with NACK; writes nothing)
+  lines                         report SCL/SDA with the FTDI pins released (no bus traffic)
+  scan                          address probe 0x08..0x77 (START, address + write, STOP; no data)
   idcode | usercode | status    read-only queries
   featurerow                    read the Feature Row and FEABITS (read-only)
   program --jed F [--verify] [--refresh]
@@ -80,8 +85,8 @@ class FtdiI2c:
         return [True], bytes(data)
 
     def probe(self, addr: int) -> bool:
-        """Address-only read probe (reads one byte, NACKs it, STOP). Writes nothing."""
-        return self.ctrl.poll(addr, write=False)
+        """Address-only write probe: START, address + W, STOP. No data byte, no read."""
+        return self.ctrl.poll(addr, write=True)
 
     def close(self):
         self.ctrl.close()
@@ -256,8 +261,22 @@ def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
     return True
 
 
+def bus_lines(url: str):
+    """Read SCL (BDBUS0) and SDA (BDBUS1, BDBUS2) with every channel B pin an input."""
+    from pyftdi.ftdi import Ftdi
+    f = Ftdi()
+    f.open_mpsse_from_url(url, direction=0x00, initial=0x00, frequency=1e6)
+    try:
+        f.write_data(bytes([Ftdi.GET_BITS_LOW, Ftdi.SEND_IMMEDIATE]))
+        v = f.read_data_bytes(1, attempt=10)[0]
+    finally:
+        f.close()
+    return v & 1, (v >> 1) & 1, (v >> 2) & 1
+
+
 def scan(bus):
-    """Address-only read probes 0x08..0x77 (one byte read and NACKed). Writes nothing."""
+    """Address-only write probes 0x08..0x77 (START, address + W, STOP). No data, no read:
+    a read probe at the hardened configuration target is a blind read (FPGA-TN-02393 6.5)."""
     if isinstance(bus, DryRun):
         print("scan: not available in a dry run")
         return
@@ -306,7 +325,7 @@ def main() -> int:
     ap.add_argument("--refresh-wait", type=float, default=300.0,
                     help="ms to keep the bus idle after REFRESH (default 300)")
     sub = ap.add_subparsers(dest="op", required=True)
-    for name in ("scan", "idcode", "usercode", "status", "featurerow", "refresh"):
+    for name in ("lines", "scan", "idcode", "usercode", "status", "featurerow", "refresh"):
         sub.add_parser(name)
     p = sub.add_parser("program")
     p.add_argument("--jed", required=True)
@@ -316,6 +335,18 @@ def main() -> int:
     p.add_argument("--jed", required=True)
     a = ap.parse_args()
 
+    if not a.dry_run:
+        scl, sda1, sda2 = bus_lines(a.url)
+        print(f"bus lines (FTDI released): SCL={scl} SDA={sda1}/{sda2}")
+        if a.op == "lines":
+            return 0
+        if not (scl and sda1 and sda2):
+            print("error: bus not idle (a line is held low); not starting a transfer. If SCL is "
+                  "held low by the FPGA, the hardened I2C target is stretching: power-cycle the board.")
+            return 3
+    elif a.op == "lines":
+        print("lines: not available in a dry run")
+        return 0
     bus = DryRun() if a.dry_run else FtdiI2c(a.url, a.khz)
     log = open(a.log, "w") if a.log else None
     x = Xo4Cfg(bus, a.addr, log, a.dry_run)

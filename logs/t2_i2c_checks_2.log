@@ -1,0 +1,32 @@
+## scan
+acknowledged: 0x40 0x41
+0 I2C transactions to 0x40
+## idcode
+  File "/mnt/lscc/devel/Claude/I2C_Config/scripts/xo4_cfg_i2c.py", line 121, in _x
+    raise IOError(f"NACK from 0x{self.addr:02X} in [{line}], acks={acks}")
+OSError: NACK from 0x40 in [W e0 00 00 00 | R ff ff ff ff], acks=[False]
+## usercode
+  File "/mnt/lscc/devel/Claude/I2C_Config/scripts/xo4_cfg_i2c.py", line 121, in _x
+    raise IOError(f"NACK from 0x{self.addr:02X} in [{line}], acks={acks}")
+OSError: NACK from 0x40 in [W c0 00 00 00 | R ff ff ff ff], acks=[False]
+## status
+  File "/mnt/lscc/devel/Claude/I2C_Config/scripts/xo4_cfg_i2c.py", line 121, in _x
+    raise IOError(f"NACK from 0x{self.addr:02X} in [{line}], acks={acks}")
+OSError: NACK from 0x40 in [W 3c 00 00 00 | R ff ff ff ff], acks=[False]
+## featurerow
+  File "/mnt/lscc/devel/Claude/I2C_Config/scripts/xo4_cfg_i2c.py", line 121, in _x
+    raise IOError(f"NACK from 0x{self.addr:02X} in [{line}], acks={acks}")
+OSError: NACK from 0x40 in [W e7 00 00 00 | R ff ff ff ff ff ff ff ff], acks=[False]
+## byte-level
+0x40 write addr only: NACK (NACK from slave)
+0x40 write E0: NACK (NACK from slave)
+0x40 write E0 00: NACK (NACK from slave)
+0x40 write E0 00 00: NACK (NACK from slave)
+0x40 write E0 00 00 00: NACK (NACK from slave)
+0x40 E0 exchange: NACK (NACK from slave)
+0x41 write addr only: NACK (NACK from slave)
+0x41 write E0: NACK (NACK from slave)
+0x41 write E0 00: NACK (NACK from slave)
+0x41 write E0 00 00: NACK (NACK from slave)
+0x41 write E0 00 00 00: NACK (NACK from slave)
+0x41 E0 exchange: NACK (NACK from slave)

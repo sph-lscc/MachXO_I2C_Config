@@ -169,7 +169,7 @@ successful.` (6 s).
 Note: `Enable SPI` loads the SPI loader into SRAM, replacing the running design until the next
 power cycle or refresh. The internal flash and the Feature Row were not changed.
 
-### T2: erase to a blank device (2026-12-10): erase done, I2C check pending a power cycle
+### T2: erase to a blank device (2026-12-10): erase done; hardened I2C port holds SCL low
 
 User approval: "proceeed". The programmer algorithm `XO4LF.svp` (Programmer 2026.1.1,
 `data/vmdata/database/MachNG`) implements `Erase Only` as `DIRECT_FLASH_ERASE`: JTAG ISC_ERASE
@@ -186,5 +186,39 @@ IDCODE, USERCODE, status and Feature Row reads fail. Probable cause: the device 
 JTAG programming state left by the erase (JTAG has priority over the I2C configuration port);
 the plan's check is for a blank device after power-up. Next: power cycle by the user, then repeat
 the read-only checks.
+
+After the power cycle (user: "Board power cycled, run the I2C checks"):
+- The FT2232H re-enumerated from USB address 3:1b to 3:1f (no serial number), so the first run
+  ([`logs/t2_i2c_checks_2.log`](../logs/t2_i2c_checks_2.log), overwritten by the second) only
+  reported `No USB device matches URL`. With `ftdi://ftdi:2232:3:1f/2`: the same result as before
+  the power cycle. `scan` acknowledges 0x40 and 0x41 (address + R), every write to 0x40/0x41 is
+  NACKed at the address byte. So the JTAG programming state was not the cause.
+- JTAG, read-only ([`logs/t2_jtag_state.log`](../logs/t2_jtag_state.log)): IDCODE 0x712BE043,
+  USERCODE 0, status 0 (DONE = 0), Feature Row 0, FEABITS 0. The device is blank and unconfigured:
+  with the Feature Row erased it does not boot the golden image from SPI flash, so the hardened
+  configuration target is the only target at 0x40, as planned.
+- Speed sweep 10/50/100/400 kHz ([`logs/t2_i2c_speed.log`](../logs/t2_i2c_speed.log)): now 0x40..0x43
+  NACK both write and read probes, and IDCODE NACKs, at every speed.
+- Bus check repeated ([`logs/t2_bus_connectivity.log`](../logs/t2_bus_connectivity.log)): with the
+  FTDI released, **SCL is low** at the FTDI, B12 and K1 (T0: all high); SDA is high and still
+  follows the FTDI. The B12 control cell 670 reads 0 (BC_7 cell 671 is disabled by 1, FPGA-MD-02108),
+  so the FPGA drives B12 low itself; A12 (control 668 = 1) is not driven. The hardened I2C
+  target is stretching SCL and does not release it.
+- Cause, most probable: the `scan` read probe at 0x40 is a "blind read". FPGA-TN-02393 Section
+  6.5: after boot the Rx FIFO output holds random data, and a valid read command must be sent
+  before a read. `scan` was the first transaction after power-up in both runs. pyftdi on the
+  FT2232H drives SCL and cannot follow clock stretching, so once the target stretches, every
+  later transfer fails. FPGA-TN-02393 Table 6.5 also notes that the target addresses may ACK
+  under all circumstances, so the read ACKs did not mean the port was working.
+- Host tool changes ([`scripts/xo4_cfg_i2c.py`](../scripts/xo4_cfg_i2c.py)): `scan` now uses
+  address + W probes (no data, no read); new `lines` command reports SCL/SDA with the FTDI pins
+  released; every bus command first checks that both lines are idle high and stops (exit code 3)
+  otherwise. Checked on the board: `lines` reports `SCL=0 SDA=1/1` and `idcode` refuses to start.
+- Recovery: a power cycle (the SCL stretch survives the FTDI release; nothing in the planned
+  read-only set clears it). Proposed order after the power cycle: `lines`; `bus_connectivity.py`
+  (SAMPLE, expect PASS); `idcode` as the first transaction (command first, then read), then
+  `lines`; then `usercode`, `status`, `featurerow`, each followed by `lines`. If SCL is held low
+  again after a valid command, the FT2232H cannot be the master for the hardened port (no clock
+  stretching), which is a test-setup limitation to resolve before T3.
 
 T3..T7 not run yet (design plan Section 5).

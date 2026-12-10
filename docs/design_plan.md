@@ -56,7 +56,7 @@ added 2026-12-10 (user decision on O6). Branch `machxo4`.
 | Clock | OSCH internal oscillator, NOM_FREQ 26.60 MHz (table value) | FPGA-TN-02391 Table 19.3 |
 | Global I2C bus | SCL0 = B12 (PT27C_SCL), SDA0 = A12 (PT27D_SDA) through R35/R37; also K1 (SCL0) / K2 (SDA0) through R98/R97 (fitted, for ASC programming; unused balls in this design, weak pull-down); 2 kOhm resistors drawn at the FPGA's SCL/SDA in the schematic | FPGA-EB-02073 v1.1 Table 6.2, schematic, BOM |
 | FTDI I2C path | channel B: FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1/BDBUS2 (R24/R25), switches U10/U11 with JP10 (USB_I2C_EN, LED D57) | FPGA-EB-02073 Table 6.1, schematic; R23..R25 fitted (user) |
-| FTDI on `lb` | FT2232H without serial number, currently USB 3:27 (`ftdi://ftdi:2232:3:1b/1` JTAG, `/2` I2C); channel B low byte reads all high | `uart-lb --list`; read-only level check 2026-12-10 |
+| FTDI on `lb` | FT2232H without serial number; USB address changes on power cycle (3:27 until 2026-12-10, then 3:31: `ftdi://ftdi:2232:3:1f/1` JTAG, `/2` I2C); channel B low byte reads all high | `uart-lb --list`; read-only level check 2026-12-10 |
 | SPI flash | U6 W25Q64JV (64 Mbit, BOM line 88); CS# from CSSPIN (AA3) through **JP8** | FPGA-EB-02073 BOM and schematic |
 | LEDs | XLED0..7 active low at G1, H2, J2, F4, H1, J1, G3, G4 (bank 5, 3.3 V) | FPGA-EB-02073 v1.1 Table 7.3, as used and proven on this board by `up_dn_cntr_xo4` |
 
@@ -130,7 +130,7 @@ would have needed a hardware test.
 | B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** 2026-12-10 |
 | T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | **Passed** 2026-12-10 |
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** 2026-12-10 |
-| T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | To do |
+| T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | Erase done 2026-12-10; I2C blocked: the hardened target holds SCL low (O8) |
 | T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
 | T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | To do |
 | T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | To do |
@@ -162,3 +162,9 @@ Hardware writes (T1..T7) are run only after confirmation, one step at a time.
   user 2026-12-10). Radiant 2026.1.1 returns 0x012B2043 instead of 0x712BE043, so S2 does not
   check the value. A fix is scheduled, but the release is not known: re-run S2 with each new
   Radiant release and, once the model returns 0x712BE043, make `tb_efb_ack` require it.
+- O8 (T2, 2026-12-10): on the blank device the hardened configuration I2C target holds SCL low
+  (clock stretch) after the host tool's former read-probe `scan` (a blind read, FPGA-TN-02393
+  Section 6.5); the FT2232H master (pyftdi) cannot follow clock stretching. The tool now never
+  reads without a command and checks the lines first. Next: power cycle, then IDCODE as the first
+  transaction. If the target also stretches after a valid command, the I2C master needs clock
+  stretching support (test-setup change) before T3.
