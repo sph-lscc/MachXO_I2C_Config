@@ -22,3 +22,7 @@ CLAUDE.local.md
 
 # Python caches
 __pycache__/
+
+# Radiant console temporaries
+radiantc.log.*
+radiantc.tcl.*
