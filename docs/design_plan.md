@@ -1,112 +1,138 @@
-# Design plan: I2C configuration update with a golden image in SPI flash
+# Design plan: I2C configuration update with a golden image in SPI flash (MachXO4 Development Board)
 
 > Internal planning record. It refers to the development environment (the build host `lb`,
 > the `lattice-prompt` MCP server) and to the reference copy of FPGA-RD-02190, which is not part
 > of the repository.
 
-## 1. Requirement (user, 2026-12-07, verbatim)
+Status: **approved** (user, 2026-12-10: "we go with the original plan"), decisions D1..D6. Branch `machxo4`.
 
-> I want to create a new reference design that achieves the following:
->
-> - The design will target the MachXO3 Evaluation board attached to lb (LCMXO3LF-9400C)
-> - A golden image will be stored in the SPI flash attached to the FPGA
-> - A Primary image will be programmed into the device UFM via the Hardened I2C Interface
-> - That primary image will enable the I2C Interface as a soft I2C target when the FPGA is running as demonstrated in the provided reference design
-> - The soft I2C interface must be able to reprogram the Priamry image in UFM in the same manner as the hardened I2C interface (ie there should be interface compatibility)
-> - The addresses of the hardened and soft I2C targets can be different. Other differences must be pproved before implementation
+## 1. Requirement
 
-Follow-up answers (2026-12-07):
-1. The I2C bus is driven by the second channel of the FT2232H that provides JTAG.
-2. Board: MachXO3-9400 Development Board (FPGA-EB-02004).
-3. Use the same pins for the soft and the hardened I2C target.
+### 1.1 User statement (2026-12-10, verbatim)
 
-## 2. Interpretation
+> I have confirmed that R23,24,25 are NOT installed on this board. I have an alternative proposal.
+> I do have a MachXO4 Evaluation board which does have these resistors fitted. Let's restart this
+> project and target teh MachXO4 board instead.
 
-- "UFM" is read as the internal configuration flash (CFG sector) of the MachXO3LF. The UFM
-  sector itself is not used. This was stated in the proposal and not objected to.
-- "Same manner" means: the same command set, the same byte sequences and the same host tool,
-  with at most the I2C address different.
-- "Provided reference design" is FPGA-RD-02190, I2C to WISHBONE Configuration Interface Bridge.
+> Official Name of the board is the "MachXO4 Development Board"
 
-## 3. Decisions
+> Tag and commit the work done so far as proposed. Then create a new branch to contain the MachXO4
+> work. This new work does not need to make comparisons to the MachXO3 design - it can be
+> considered a new project. Propose the deisgn plan and proceed as before
 
-| Date | Decision | By |
+### 1.2 Functional requirement (the project's original request of 2026-12-07, restated for this board)
+
+- Target: the MachXO4 Development Board attached to `lb`.
+- A golden image is stored in the SPI flash attached to the FPGA.
+- A primary image is programmed into the device's internal configuration flash through the
+  hardened I2C interface.
+- The primary image provides a soft I2C target while the FPGA runs, using the reference design
+  FPGA-RD-02190 (I2C to WISHBONE configuration interface bridge).
+- The soft I2C target can reprogram the primary image in the same manner as the hardened I2C
+  interface (interface compatibility).
+- The hardened and soft target addresses may differ. Any other difference needs approval before
+  implementation.
+- The I2C host is the second channel (B) of the board's FT2232H, which also provides JTAG.
+- The soft and hardened targets use the same pins.
+
+### 1.3 Interpretation
+
+- "UFM" in the original request is read as the internal configuration flash (CFG sector); the UFM
+  sector is not used.
+- "Same manner": the same command set, byte sequences and host tool; only the I2C address may
+  differ.
+
+## 2. Platform (grounded)
+
+| Item | Value | Source |
 | :-- | :-- | :-- |
-| 2026-12-07 | Dual boot: primary in internal flash, golden in SPI flash at 0x010000 (`DUALBOOTGOLDEN=EXTERNAL`) | Proposal, approved |
-| 2026-12-07 | Soft and hardened targets share balls B12/A12. Images use `I2C_PORT=DISABLE`, so the hardened port is available only while the Feature Row is erased (blank device) | User (same pins), consequence approved |
-| 2026-12-07 | Soft target address 0x40, the same as the hardened port | Approved |
-| 2026-12-07 | Approved differences: 7-bit addressing only, no configuration-logic reset address 0x43; transparent-mode updates only; possible NACK after REFRESH | Approved |
-| 2026-12-07 | Host tool checks the Feature Row and writes it only when it differs | Approved; superseded 2026-12-09 |
-| 2026-12-07 | JP10 not yet installed; proceed with everything that does not need the I2C bus | User; superseded 2026-12-09 |
-| 2026-12-09 | O1 option (b): the configuration flash is programmed over I2C, the Feature Row once over JTAG. The host tool never writes the Feature Row (erase is CFG only, `0xE4`/`0xF8` never sent) | User |
-| 2026-12-09 | JP10 is installed; the I2C tests H1 to H6 may run | User |
-| 2026-12-10 | No pull-up resistors can be fitted to SCL0/SDA0. A blank device leaves the bus without pull-ups (weak pull-downs only), so the hardened I2C port cannot be used on this board: use JTAG where necessary. The primary image (CFG and Feature Row) is programmed over JTAG; I2C tests start once an image (with `PULLMODE=UP` on B12/A12) runs | User |
+| Device | LFMXO4-110HC-5BBG484C, IDCODE 0x712BE043 | FPGA-EB-02073; `lookup_device`; JTAG probe on `lb` 2026-12-09 |
+| Toolchain | Radiant 2026.1.1 (Synplify Pro), Questa; Radiant Programmer 2026.1.1 | `lattice-tools check` |
+| Configuration | one CFG sector, UFM, Feature Row; WISHBONE configuration access through the EFB at 0x70..0x75 | FPGA-TN-02393 Section 4, FPGA-TN-02403 |
+| Hardened I2C target | 7-bit address 1000000 (0x40); I2C_PORT preserves it in user mode | FPGA-TN-02393 Sections 6, 7.2.4 |
+| Dual boot (LFMXO4) | primary in internal flash, golden in SPI flash at offset **0x010000**; MASTER_SPI_PORT=ENABLE, DUALBOOTGOLDEN, CONFIGURATION=CFG | FPGA-TN-02393 Section 6.3.1, Table 6.3 |
+| EFB IP | `lscc_efb` 1.3.0 (LFMXO4), Radiant IP tree `ip/LFMXO4/efb`; user guide FPGA-IPUG-02287 | `ip_search` |
+| Clock | OSCH internal oscillator, NOM_FREQ 26.60 MHz (table value) | FPGA-TN-02391 Table 19.3 |
+| Global I2C bus | SCL0 = B12 (PT27C_SCL), SDA0 = A12 (PT27D_SDA) through R35/R37; K1/K2 (ASC, R97/R98); 2 kOhm resistors drawn at the FPGA's SCL/SDA in the schematic | FPGA-EB-02073 Table 6.2, schematic |
+| FTDI I2C path | channel B: FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1/BDBUS2 (R24/R25), switches U10/U11 with JP10 (USB_I2C_EN, LED D57) | FPGA-EB-02073 Table 6.1, schematic; R23..R25 fitted (user) |
+| FTDI on `lb` | FT2232H without serial number, currently USB 3:27 (`ftdi://ftdi:2232:3:1b/1` JTAG, `/2` I2C); channel B low byte reads all high | `uart-lb --list`; read-only level check 2026-12-10 |
+| SPI flash | U6 W25Q64JV (64 Mbit, BOM line 88); CS# from CSSPIN (AA3) through **JP8** | FPGA-EB-02073 BOM and schematic |
+| LEDs | XLED0..7 active low at G1, H2, J2, F4, H1, J1, G3, G4 (bank 5, 3.3 V) | FPGA-EB-02073 v1.1 Table 7.3, as used and proven on this board by `up_dn_cntr_xo4` |
 
-## 4. Architecture
+The locally stored user guide is v1.0, whose LED table differs from v1.1. The v1.1 pins are used
+because they are proven on this board. A copy of v1.1 is to be stored in `docs/`.
+
+## 3. Architecture
 
 ```
-FT2232H ch. B (BCBUS0/2) --JP10--> SCL0/SDA0 --R35/R37--> B12/A12
-                                                            |
-            blank device: hardened I2C configuration port (0x40)
-            running image: i2c_cfg_core
-                             I2C2WB_bridge (RD-02190, 0x40) -> config_EFB (WISHBONE configuration
-                             interface) -> configuration logic
-                             OSCH 26.60 MHz, power-on reset, LEDs
+FT2232H ch. B (BDBUS0/1/2) --JP10, U10/U11--> SCL0/SDA0 --R35/R37--> B12/A12
+                                                                         |
+     blank device (Feature Row erased): hardened I2C configuration port, 0x40
+     running image: i2c_cfg_core
+         I2C2WB_bridge (FPGA-RD-02190) -> lscc_efb (WISHBONE configuration access 0x70..0x75)
+         OSCH 26.60 MHz, power-on reset, LEDs (image identity, heartbeat)
 ```
 
-Images (one Diamond project `lscc/i2c_cfg.ldf`, three implementations, identical SYSCONFIG):
+- `I2C2WB_bridge.v` from FPGA-RD-02190, unchanged except the simulation-only `#100` delays
+  removed. WISHBONE clock 26.6 MHz: at least 16 x SCL for 400 kHz (the bridge's limit is 1 MHz).
+- The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). This is
+  checked in simulation against the Lattice EFB model where possible; if the model shows a longer
+  cycle, the core adds an `ack` wait (to be approved as a change).
+- Top level and core in SystemVerilog; the bridge stays Verilog-2001.
 
-| Implementation | Stored in | USERCODE | LEDs D1..D7 |
+### Images (one Radiant project, three implementations, identical sysCONFIG)
+
+| Implementation | Stored in | USERCODE | LEDs |
 | :-- | :-- | :-- | :-- |
-| `golden` | SPI flash, 0x010000 (`.bit`) | `GLD1` | all on |
-| `primary_a` | internal configuration flash (`.jed`) | `PRMA` | D1 |
-| `primary_b` | internal configuration flash (`.jed`) | `PRMB` | D1, D2 |
+| `golden` | SPI flash at 0x010000 (`.bit`) | `GLD1` | all on |
+| `primary_a` | internal configuration flash (`.jed`) | `PRMA` | XLED0 |
+| `primary_b` | internal configuration flash (`.jed`) | `PRMB` | XLED0, XLED1 |
 
-D8 blinks in every image.
+XLED7 blinks in every image. sysCONFIG for all images: `CONFIGURATION=CFG`,
+`MASTER_SPI_PORT=ENABLE`, `DUALBOOTGOLDEN=EXTERNAL` (primary first), `I2C_PORT=DISABLE`,
+`JTAG_PORT=ENABLE`, `SLAVE_SPI_PORT=DISABLE`. B12/A12 with weak pull-ups in the images.
+
+## 4. Proposed decisions (for approval)
+
+| Id | Proposal | Reason |
+| :-- | :-- | :-- |
+| D1 | Soft target at **0x40**, the same address as the hardened port | One host command line for both; the two never coexist because the images set I2C_PORT=DISABLE |
+| D2 | Images use `I2C_PORT=DISABLE`, so the hardened port answers only on a blank device (Feature Row erased) | Same pins, no address conflict |
+| D3 | The configuration flash is programmed over I2C; the **Feature Row is programmed over JTAG** (Programmer operation "Program Feature Row", FPGA-TN-02393 Section 8.9.2) | A wrong Feature Row written over I2C could disable ports; the JTAG operation is the documented path |
+| D4 | Transparent-mode updates only, 7-bit addressing only, no configuration-logic reset address | The bridge supports only these |
+| D5 | Host tool renamed `scripts/xo4_cfg_i2c.py`, pyftdi `I2cController` on channel B, device addressed by USB bus/address | The FT2232H has no serial number |
+| D6 | Radiant project in `lscc/`, constraints in `src/cst/*.pdc`, EFB generated into `src/ip/` | Project layout rules |
+
+### 4.1 Alternative considered and rejected (2026-12-10)
+
+Soft and hardened targets at different addresses, with `I2C_PORT=ENABLE` so that the hardened port
+is also available while an image runs. The hardened port then keeps B12/A12, so the soft target
+would have to move to other pins (K1/K2 on the same global bus). Rejected by the user: "The I2C
+pins must stay the same to enabel the FTDI connection therefore we go with the original plan".
+Also noted: the EFB flash-access priority (primary I2C above WISHBONE, FPGA-IPUG-02287 Section 2.5)
+would have needed a hardware test.
 
 ## 5. Verification plan
 
 | Id | Test | Needs | Status |
 | :-- | :-- | :-- | :-- |
-| S1 | RTL simulation: soft target at 100 and 400 kHz against an EFB WISHBONE model; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | Passed |
-| B1 | Diamond build of the three images, timing met | - | Passed |
-| H0 | JTAG: IDCODE, program golden into SPI flash at 0x010000 | JTAG, JP8 (Flash CS) | Passed 2026-12-09 (IDCODE 0x612BE043; erase, program, verify of the golden image; `scripts/xcf/golden_spi_ftusb0.xcf`) |
-| H1 | Bus scan and IDCODE through the hardened port on a blank device | JP10, external pull-ups | Not possible on this board (2026-12-10): no pull-ups on SCL0/SDA0 while blank; replaced by JTAG (decision 2026-12-10) |
-| H2 | Program `primary_a` (CFG and Feature Row) over JTAG, `Erase,Program,Verify`; power cycle; then through the soft target: bus scan (0x40), IDCODE, USERCODE `PRMA`, Feature Row read | JTAG, JP10 | To do |
-| H3 | Program `primary_b` through the soft target (0x40, same tool), REFRESH, USERCODE `PRMB` | JP10 | To do |
-| H4 | Erase CFG through the soft target, REFRESH: golden boots (`GLD1`) | JP10 | To do |
-| H5 | From the golden image, program `primary_a` through the soft target | JP10 | To do |
-| H6 | Interrupt programming before DONE, REFRESH: golden boots | JP10 | To do |
+| S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | To do |
+| B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | To do |
+| T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | To do |
+| T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | To do |
+| T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | To do |
+| T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
+| T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | To do |
+| T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | To do |
+| T6 | From the golden image, program `primary_a` through the soft target | JP10 | To do |
+| T7 | Interrupt programming before DONE; REFRESH: golden boots | JP10, JP8 | To do |
+
+Hardware writes (T1..T7) are run only after confirmation, one step at a time.
 
 ## 6. Open items
 
-- **O1** (closed 2026-12-09, option (b)) **Feature Row on a blank device.** The Lattice I2C embedded programming flow for this board
-  (Deployment Tool output in the board's Raspberry Pi demo) does not write the Feature Row: it
-  reads and compares it (`0xE7`, `0xFB`) and erases and programs only CFG and UFM. The bit order
-  of `0xE4`/`0xF8` data relative to the JEDEC `E` field is therefore not confirmed. A blank device
-  needs the Feature Row of the image (dual boot, `I2C_PORT=DISABLE`) before the soft target can
-  use B12/A12. Options, for the user to decide:
-  - (a) write the Feature Row through the hardened port, after confirming the bit order by
-    reading back (`0xE7`/`0xFB`) a Feature Row that was programmed over JTAG;
-  - (b) program the configuration flash through the hardened port and the Feature Row once over
-    JTAG (as decided for the earlier `rd1046_xo3l_validation` work).
-  - Decision: option (b). The Feature Row is not written before the device reboots into an
-    image, because with an erased Feature Row the hardened port stays on B12/A12 at 0x40
-    together with the soft target, and dual boot is not set. Hence the H2 order: CFG over I2C,
-    Feature Row over JTAG, then REFRESH. The Radiant Programmer operation that writes only the
-    Feature Row is to be confirmed before H2.
-- **O2** (closed) SPI flash on the board: Cypress S25FL116K0XMFI04, 16 Mbit (U6, FPGA-EB-02004 bill of
-  materials).
-- **O3** Behaviour of the real WISHBONE configuration interface for page reads and busy timing
-  (the simulation model is behavioural); confirmed by H3 and H5.
-
-## 7. Close of the MachXO3 work (2026-12-10)
-
-- H0 passed (golden image in SPI flash). H2 programming over JTAG passed (`primary_a` runs,
-  USERCODE `PRMA`).
-- The I2C tests cannot run on this board: R23, R24 and R25 (FT2232H channel B to FTDI_SCL /
-  FTDI_SDA) are not fitted (confirmed by the user), so the board's USB I2C path does not exist,
-  and no pull-ups can be added for a blank device. Evidence: `docs/development_notes.md`
-  Sections 8 and 9, `logs/h1_*`, `logs/h2_*`.
-- Decision (user): the project continues on the MachXO4 Development Board, branch `machxo4`.
-  This state is tagged `machxo3-final`.
+- O1: confirm JP8 (flash CS) and JP10 (USB I2C) are fitted on this board.
+- O2: obtain FPGA-EB-02073 v1.1 for `docs/`.
+- O3: Radiant Programmer chain file for "Program Feature Row" (needs the security setup structure
+  that a Programmer scan normally fills in).
+- O4: EFB WISHBONE cycle length for the configuration registers (simulation, see Section 3).
