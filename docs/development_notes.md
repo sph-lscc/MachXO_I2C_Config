@@ -140,4 +140,17 @@ user for O2 and O5:
 
 ## 7. Hardware tests
 
-Not run yet (T0..T7, design plan Section 5).
+### T0: read-only checks (2026-12-10): passed
+
+`uart-lb --list`: the board's FT2232H is `ftdi://ftdi:2232:3:1b/1` (JTAG) and `/2` (I2C). Then on
+`lb`: `cd / && python3 .../scripts/bus_connectivity.py --jtag ftdi://ftdi:2232:3:1b/1 --i2c
+ftdi://ftdi:2232:3:1b/2` ([`logs/t0_bus_connectivity.log`](../logs/t0_bus_connectivity.log)):
+- IDCODE 0x712BE043 (silicon value, as expected); USERCODE 0x00000000 (the design that was on
+  the board, not one of ours);
+- released: FTDI and FPGA B12/A12/K1/K2 all high (board pull-ups);
+- FTDI SCL low: B12 and K1 low, A12 and K2 high; FTDI SDA low: A12 and K2 low, B12 and K1 high;
+  released again: all high. `RESULT: PASS`.
+- Other boundary cells that changed (81, 89, 97, 99, 107 apart from the bus pins) belong to the
+  running design and are not bus pins.
+
+T1..T7 not run yet (design plan Section 5).
