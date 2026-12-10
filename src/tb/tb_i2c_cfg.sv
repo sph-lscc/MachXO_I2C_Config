@@ -29,6 +29,8 @@ module tb_i2c_cfg;
     assign sda = sda_lo ? 1'b0 : 1'bz;
 
     i2c_cfg_primary_a dut (.scl(scl), .sda(sda), .led_n(led_n));
+    // REFRESH lockout shortened for simulation: 2^14 clocks (about 0.6 ms) instead of 2^23.
+    defparam dut.u_core.REFRESH_LOCK_BIT = 14;
 
     // ---------------------------------------------------------------- bookkeeping
     int  errors = 0;
@@ -227,10 +229,21 @@ module tb_i2c_cfg;
         cfg_read('{8'hC0, 8'h00, 8'h00, 8'h00}, 4, r);
         check32("T4 USERCODE after update", w32(r), 32'h5052_4D42);
 
-        // T5: REFRESH is passed through (the real device then reloads)
+        // T5: REFRESH is passed through (the real device then reloads). Afterwards the
+        // target must make no configuration access during tREFRESH (FPGA-IPUG-02287
+        // Table 6.15): it NACKs its address and opens no frame until the lockout ends.
         f0 = dut.u_core.u_efb.n_refresh;
         cfg_write('{8'h79, 8'h00, 8'h00});
         if (dut.u_core.u_efb.n_refresh != f0 + 1) fail("T5 REFRESH not received");
+        if (!dut.u_core.refresh_lock) fail("T5 lockout not active after REFRESH");
+        f0 = dut.u_core.u_efb.n_frames;
+        cfg_write('{8'hE0, 8'h00, 8'h00, 8'h00}, ADDR, 0);
+        if (dut.u_core.u_efb.n_frames != f0) fail("T5 frame opened during the REFRESH lockout");
+        else $display("%t   T5 address NACKed, no access during lockout (ok)", $time);
+        wait (!dut.u_core.refresh_lock);
+        #(4*t_half);
+        cfg_read('{8'hE0, 8'h00, 8'h00, 8'h00}, 4, r);
+        check32("T5 IDCODE after lockout", w32(r), 32'h712B_E043);
 
         // restore USERCODE for the next run
         dut.u_core.u_efb.usercode = 32'h5052_4D41;

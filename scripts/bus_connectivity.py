@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Global I2C bus connectivity check for the MachXO3-9400 Development Board, without
+"""Global I2C bus connectivity check for the MachXO4 Development Board, without
 reconfiguring the FPGA.
 
-FTDI channel B (BDBUS0 = FTDI_SCL, BDBUS1/BDBUS2 = FTDI_SDA, FPGA-EB-02004 Figure A.3) holds one bus line low
-at a time; FTDI channel A (JTAG) captures the MachXO3 pins with the boundary-scan SAMPLE
-instruction (IEEE 1149.1, non-intrusive: the user design keeps running). If the line
-driven by the FTDI shows up low on the FPGA balls, the path FTDI -> FSA4157 MUX (JP10) ->
-global bus -> R35/R37 (B12/A12) and R97/R98 (K1/K2) is proven.
+FTDI channel B (BDBUS0 = FTDI_SCL, BDBUS1/BDBUS2 = FTDI_SDA, FPGA-EB-02073) holds one bus line
+low at a time; FTDI channel A (JTAG) captures the MachXO4 pins with the boundary-scan SAMPLE
+instruction (IEEE 1149.1, non-intrusive: the user design keeps running). If the line driven by
+the FTDI shows up low on the FPGA balls, the path FTDI -> FSA4157 MUX (JP10) -> global bus
+SCL0/SDA0 -> R35/R37 (B12/A12) and R98/R97 (K1/K2) is proven (FPGA-EB-02073 v1.1 Table 6.2;
+the other SCL0/SDA0 resistors are not fitted).
 
-Device data from the Lattice BSDL LCMXO3LF_9400C_XXBG484 (rev 1.1):
-  IR length 8, SAMPLE = 0x1C, IDCODE = 0xE0, IDCODE value 0x612BE043,
+Device data from the Lattice BSDL LFMXO4_110HC_CABGA484 (FPGA-MD-02108 v1.0, in docs/):
+  IR length 8, SAMPLE = 0x1C, IDCODE = 0xE0, IDCODE value 0x712BE043,
   boundary length 760, input cells: B12/PT27C = 671, A12/PT27D = 669,
   K1/PL14B = 83, K2/PL14A = 81.
 
-Usage: bus_connectivity.py [--jtag URL] [--i2c URL] [--khz F]
-
-Adapted from rd1046_xo3l_validation/scripts/bus_connectivity.py (2026-12-10): channel B low byte
-instead of BCBUS (not connected on this board), BDBUS2 also reported, USERCODE read over JTAG.
+Usage: bus_connectivity.py --jtag URL --i2c URL [--khz F]
+The board's FT2232H has no serial number: use the bus:address form (ftdi://ftdi:2232:<bus>:<addr>/1
+and /2), which changes on re-plug.
 """
 import argparse
 import sys
@@ -29,7 +29,7 @@ from pyftdi.jtag import JtagEngine
 IR_LEN = 8
 OP_SAMPLE = 0x1C
 OP_IDCODE = 0xE0
-IDCODE = 0x612BE043
+IDCODE = 0x712BE043
 BSR_LEN = 760
 CELLS = {"B12 (SCL0, R35)": 671, "A12 (SDA0, R37)": 669,
          "K1 (SCL0, R98)": 83, "K2 (SDA0, R97)": 81}
@@ -51,8 +51,8 @@ def read_dr_int(jtag: JtagEngine, op: int, length: int) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--jtag", default="ftdi://ftdi:2232:FT_XO33CYK16/1")
-    ap.add_argument("--i2c", default="ftdi://ftdi:2232:FT_XO33CYK16/2")
+    ap.add_argument("--jtag", required=True, help="FTDI URL of channel A, e.g. ftdi://ftdi:2232:3:1b/1")
+    ap.add_argument("--i2c", required=True, help="FTDI URL of channel B, e.g. ftdi://ftdi:2232:3:1b/2")
     ap.add_argument("--khz", type=float, default=1000.0, help="TCK in kHz")
     ap.add_argument("--hold-ms", type=float, default=20.0)
     args = ap.parse_args()

@@ -17,9 +17,10 @@ Commands
   program --jed F [--verify] [--refresh]
                                 transparent-mode update of the configuration flash from a JEDEC file
   verify  --jed F               read back the configuration flash and compare (read-only)
-  refresh                       send REFRESH (0x79): the device reloads from its flash
+  refresh                       send REFRESH (0x79): the device reloads from its flash; then wait
+                                --refresh-wait ms with the bus idle and read USERCODE
 
-Options: --addr (default 0x40), --url (default $XO4_I2C_URL or ftdi://ftdi:2232/2; the board's
+Options: --refresh-wait MS (default 300), --addr (default 0x40), --url (default $XO4_I2C_URL or ftdi://ftdi:2232/2; the board's
 FT2232H has no serial number, so on lb use the bus:address form, e.g. ftdi://ftdi:2232:3:1b/2,
 and run --list-style discovery again after a re-plug), --khz
 (default 100), --dry-run (print the transactions instead of using the bus), --log FILE.
@@ -264,6 +265,37 @@ def scan(bus):
     print("acknowledged:", " ".join(f"0x{a:02X}" for a in found) or "none")
 
 
+def do_refresh(x, wait_ms: float, dry: bool):
+    """Send REFRESH, keep the bus idle, then read USERCODE.
+
+    Any configuration access during tREFRESH aborts the refresh and leaves the device
+    unprogrammed (FPGA-IPUG-02287 Table 6.15). tREFRESH is 5.2 ms typical, 9.1 ms worst case for
+    the LFMXO4-110 from internal flash (FPGA-DS-02125 Table 3.25); a fallback to the golden image
+    in SPI flash adds about 0.15 s at MCCLK 2.08 MHz. The soft target also refuses all traffic
+    for about 0.3 s after a REFRESH frame (i2c_cfg_core, REFRESH lockout). The default wait
+    (300 ms) covers both; after it USERCODE is polled until the reloaded image answers.
+    """
+    try:
+        x.cmd(0x79, 0x00, 0x00)
+    except IOError as e:   # the target may NACK the end of the frame while the device reloads
+        print(f"refresh: {e}")
+    print(f"refresh sent; bus idle for {wait_ms:.0f} ms")
+    if dry:
+        return
+    time.sleep(wait_ms / 1000.0)
+    t_end = time.time() + 2.0
+    while True:
+        try:
+            u = x.usercode()
+            print(f"after refresh: USERCODE 0x{u:08X} '{u.to_bytes(4, 'big').decode('ascii', 'replace')}'")
+            return
+        except IOError as e:
+            if time.time() > t_end:
+                print(f"after refresh: no answer within 2 s ({e})")
+                return
+            time.sleep(0.05)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default=os.environ.get("XO4_I2C_URL", "ftdi://ftdi:2232/2"))
@@ -271,6 +303,8 @@ def main() -> int:
     ap.add_argument("--khz", type=float, default=100.0)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--log")
+    ap.add_argument("--refresh-wait", type=float, default=300.0,
+                    help="ms to keep the bus idle after REFRESH (default 300)")
     sub = ap.add_subparsers(dest="op", required=True)
     for name in ("scan", "idcode", "usercode", "status", "featurerow", "refresh"):
         sub.add_parser(name)
@@ -300,11 +334,7 @@ def main() -> int:
             fr, fea = x.feature_row()
             print(f"Feature Row {fr.hex()}  FEABITS {fea.hex()}")
         elif a.op == "refresh":
-            try:
-                x.cmd(0x79, 0x00, 0x00)
-            except IOError as e:   # the target may disappear while the device reloads
-                print(f"refresh sent ({e})")
-            print("refresh sent")
+            do_refresh(x, a.refresh_wait, a.dry_run)
         elif a.op == "verify":
             jed = Jedec(a.jed)
             check_idcode(x, a.dry_run)
@@ -316,11 +346,7 @@ def main() -> int:
             jed = Jedec(a.jed)
             rc = 0 if program(x, jed, a.verify) else 1
             if rc == 0 and a.refresh:
-                try:
-                    x.cmd(0x79, 0x00, 0x00)
-                except IOError as e:
-                    print(f"refresh: {e}")
-                print("refresh sent")
+                do_refresh(x, a.refresh_wait, a.dry_run)
         print(f"{x.count} I2C transactions to 0x{a.addr:02X}" + (" (dry run)" if a.dry_run else ""))
     finally:
         bus.close()

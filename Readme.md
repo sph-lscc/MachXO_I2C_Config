@@ -3,7 +3,7 @@
 | Item | Value |
 | :-- | :-- |
 | Device | LFMXO4-110HC-5BBG484C (MachXO4) |
-| Board | MachXO4 Development Board ([FPGA-EB-02073](docs/FPGA-EB-02073-1-0-MachXO4-Development-Board-User-Guide.pdf)) |
+| Board | MachXO4 Development Board ([FPGA-EB-02073](docs/FPGA-EB-02073-1-1-MachXO4-Development-Board-User-Guide.pdf)) |
 | Software | Lattice Radiant 2026.1.1 (Synplify Pro), Questa (RTL simulation), Radiant Programmer |
 | HDL | SystemVerilog (new code), Verilog-2001 (bridge from FPGA-RD-02190) |
 | IP | `lscc_efb` 1.3.0 (WISHBONE configuration interface only) |
@@ -61,6 +61,16 @@ host I2C master ---- SCL0/SDA0 ---- balls B12 (SCL) / A12 (SDA)
     Lattice EFB simulation model).
   - Clock: the internal oscillator OSCH at 26.60 MHz. The bridge needs at least 16 times the SCL
     rate.
+- **Reload by REFRESH** (0x79 00 00), not by the PROGRAMN pin (`SDM_PORT=DISABLE`).
+  - Any configuration access during tREFRESH aborts the refresh and leaves the device
+    unprogrammed (FPGA-IPUG-02287 Table 6.15).
+  - **REFRESH lockout:** when the core sees a command frame that starts with 0x79 being closed,
+    it disables the soft target (`bridge_enable = 0`: it NACKs and makes no EFB access). The
+    refresh then reconfigures the device; if it does not take place, the target comes back after
+    2^`REFRESH_LOCK_BIT` clocks (about 315 ms).
+  - The host keeps the bus idle after REFRESH: tREFRESH is 5.2 ms typical, 9.1 ms worst case from
+    internal flash ([FPGA-DS-02125](docs/FPGA-DS-02125-1-0-MachXO4-Family-Data-Sheet.pdf)
+    Table 3.25), and a fallback to the golden image in SPI flash adds about 0.15 s.
 - **Known differences from the hardened port:**
   - 7-bit addressing only;
   - transparent-mode updates only (offline mode would stop the soft target itself);
@@ -88,7 +98,9 @@ targets. It:
 - programs the configuration flash from a JEDEC file in transparent mode;
 - polls busy with 0xF0, with no fixed delays;
 - verifies one page at a time (Set Address 0xB4, then Read 0x73 with a page count of 1);
-- programs USERCODE and DONE last, then sends disable (0x26) and bypass (0xFF).
+- programs USERCODE and DONE last, then sends disable (0x26) and bypass (0xFF);
+- after `refresh` (or `program --refresh`) keeps the bus idle for `--refresh-wait` ms (default
+  300), then reads USERCODE to show which image runs.
 
 It erases the configuration flash only (0x0E 04 00 00). The Feature Row is read and compared but
 never written over I2C; it is programmed over JTAG with the Radiant Programmer. `--dry-run` prints
@@ -112,9 +124,11 @@ every transaction without hardware.
 | Script | [`scripts/create_project.tcl`](scripts/create_project.tcl) | Creates the Radiant project |
 | Script | [`scripts/build.tcl`](scripts/build.tcl) | Builds all images (JEDEC and bitstream) |
 | Script | [`scripts/xo4_cfg_i2c.py`](scripts/xo4_cfg_i2c.py) | Host programming tool (FT2232H channel B) |
+| Script | [`scripts/bus_connectivity.py`](scripts/bus_connectivity.py) | I2C bus check with JTAG SAMPLE (FTDI pulls SCL0/SDA0 low, B12/A12/K1/K2 sampled) |
+| Script | [`scripts/ftdi_pin_map.py`](scripts/ftdi_pin_map.py) | Diagnostic: which FTDI channel B pin reaches the bus |
 | Log | [`logs/`](logs/) | Build and simulation logs |
 | Documentation | [`docs/design_plan.md`](docs/design_plan.md), [`docs/development_notes.md`](docs/development_notes.md) | Plan and decisions; development and test record |
-| Documentation | [`docs/`](docs/) | FPGA-EB-02073, FPGA-TN-02393, FPGA-TN-02403, FPGA-IPUG-02287, FPGA-TN-02391 |
+| Documentation | [`docs/`](docs/) | FPGA-EB-02073 v1.1, FPGA-DS-02125, FPGA-TN-02393, FPGA-TN-02403, FPGA-IPUG-02287, FPGA-TN-02391, BSDL FPGA-MD-02108 |
 
 ## Ports and pins
 
@@ -125,7 +139,8 @@ every transaction without hardware.
 | `led_n[7:0]` | G4, G3, J1, H1, F4, J2, H2, G1 | out | XLED7..XLED0, active low |
 
 All pins LVCMOS33 (banks 0 and 5 at 3.3 V). Parameters of `i2c_cfg_core`: `I2C_ADDR` (7'h40),
-`LED_PATTERN`, `OSC_FREQ` ("26.60"), `HEARTBEAT_BIT` (24).
+`LED_PATTERN`, `OSC_FREQ` ("26.60"), `HEARTBEAT_BIT` (24), `REFRESH_LOCK_BIT` (23; the
+testbench uses 14).
 
 ## Reproducing the results
 
@@ -142,7 +157,8 @@ All pins LVCMOS33 (banks 0 and 5 at 3.3 V). Parameters of `i2c_cfg_core`: `I2C_A
    - Outputs: `lscc/<impl>/i2c_cfg_<impl>.jed` and `.bit`.
 4. **Simulation** (Questa with the Radiant `lfmxo4` library):
    - `qrun -sv -f sim/rtl_filelist.f -top tb_i2c_cfg` (adjust the OSCH model path in the file list
-     to `<radiant>`). Pass: `TEST PASSED`.
+     to `<radiant>`). Pass: `TEST PASSED`, including `T5 address NACKed, no access during
+     lockout (ok)`.
    - `qrun -sv -f sim/efb_ack_filelist.f -top tb_efb_ack -reflib <radiant>/cae_library/simulation/libs/lfmxo4`.
      Pass: `TEST PASSED`.
    - **Known tool issue (design check for future software releases):** the MachXO4 EFB simulation
@@ -155,20 +171,27 @@ All pins LVCMOS33 (banks 0 and 5 at 3.3 V). Parameters of `i2c_cfg_core`: `I2C_A
    `lscc/golden/i2c_cfg_golden.bit` at 0x010000. JP8 (flash chip select) must be fitted.
 6. **Primary image on a blank device:** `python3 scripts/xo4_cfg_i2c.py --url <ftdi-url> program
    --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify`, then program the Feature Row over JTAG
-   from the same JEDEC file and send `refresh`. Pass: `usercode` reports 0x50524D41 (`PRMA`).
-7. **Update through the soft target:** the same `program` command with `primary_b`, then
-   `refresh`. Pass: `usercode` reports 0x50524D42 (`PRMB`).
+   from the same JEDEC file and run `refresh`. Pass: the tool reports `after refresh: USERCODE
+   0x50524D41 'PRMA'`.
+7. **Update through the soft target:** `program --jed lscc/primary_b/i2c_cfg_primary_b.jed
+   --verify --refresh`. Pass: `after refresh: USERCODE 0x50524D42 'PRMB'`.
 
 ## Running on the board
 
 - JP10 must be installed to connect FT2232H channel B to the I2C bus; LED D57 is then on.
   The FT2232H on this board has no serial number: address it by USB bus and address.
+- JP8 (flash chip select) must be installed for the golden image.
+- `scripts/bus_connectivity.py --jtag <url>/1 --i2c <url>/2` checks the I2C path without
+  disturbing the running design (BSDL [FPGA-MD-02108](docs/FPGA-MD-02108-1-0-LFMXO4_110HC_CABGA484.bsm)).
 - JTAG uses channel A. The test sequence (T0 to T7) is in
   [`docs/design_plan.md`](docs/design_plan.md), Section 5. Not run yet.
 
 ## References
 
 - FPGA-RD-02190, I2C to WISHBONE Configuration Interface Bridge Usage Guide (Lattice).
+- [FPGA-DS-02125](docs/FPGA-DS-02125-1-0-MachXO4-Family-Data-Sheet.pdf), MachXO4 Family Data Sheet.
+- [FPGA-MD-02108](docs/FPGA-MD-02108-1-0-LFMXO4_110HC_CABGA484.bsm), LFMXO4-110 BSDL model
+  (CABGA484, HC).
 - [FPGA-TN-02393](docs/FPGA-TN-02393-1-3-MachXO4-Programming-and-Configuration-User-Guide.pdf),
   MachXO4 Programming and Configuration User Guide.
 - [FPGA-TN-02403](docs/FPGA-TN-02403-1-1-MachXO4-Hardened-Control-Functions-User-Guide.pdf),
@@ -177,5 +200,5 @@ All pins LVCMOS33 (banks 0 and 5 at 3.3 V). Parameters of `i2c_cfg_core`: `I2C_A
   MachXO4 EFB Module IP User Guide.
 - [FPGA-TN-02391](docs/FPGA-TN-02391-1-1-MachXO4-sysCLOCK-PLL-Design-User-Guide.pdf),
   MachXO4 sysCLOCK PLL Design User Guide.
-- [FPGA-EB-02073](docs/FPGA-EB-02073-1-0-MachXO4-Development-Board-User-Guide.pdf),
+- [FPGA-EB-02073](docs/FPGA-EB-02073-1-1-MachXO4-Development-Board-User-Guide.pdf),
   MachXO4 Development Board User Guide.

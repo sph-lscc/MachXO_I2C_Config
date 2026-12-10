@@ -28,7 +28,8 @@ module i2c_cfg_core #(
     parameter logic [6:0] I2C_ADDR      = 7'h40,    // soft target address (approved: same as the hardened port)
     parameter logic [6:0] LED_PATTERN   = 7'h01,    // image identification on XLED0..XLED6
     parameter string      OSC_FREQ      = "26.60",  // OSCH NOM_FREQ, MHz
-    parameter int         HEARTBEAT_BIT = 24        // led[7] toggles every 2^HEARTBEAT_BIT clocks (about 0.6 s at 26.6 MHz)
+    parameter int         HEARTBEAT_BIT = 24,       // led[7] toggles every 2^HEARTBEAT_BIT clocks (about 0.6 s at 26.6 MHz)
+    parameter int         REFRESH_LOCK_BIT = 23     // target disabled for 2^REFRESH_LOCK_BIT clocks after REFRESH (about 315 ms)
 ) (
     input  wire       scl,       // I2C clock (input only: the target never stretches the clock)
     inout  wire       sda,       // I2C data, open drain
@@ -70,8 +71,10 @@ module i2c_cfg_core #(
 
     assign sda = sda_oe ? 1'b0 : 1'bz;
 
+    logic refresh_lock;     // see "REFRESH lockout" below
+
     I2C2WB_bridge #(.I2C_ADDR(I2C_ADDR)) u_bridge (
-        .bridge_enable  (1'b1),
+        .bridge_enable  (!refresh_lock),
         .SCL_in         (scl),
         .SDA_in         (sda),
         .SDA_oe         (sda_oe),
@@ -98,8 +101,55 @@ module i2c_cfg_core #(
         .wb_adr_i (wb_adr),
         .wb_dat_i (wb_dat_w),
         .wb_dat_o (wb_dat_r),
-        .wb_ack_o (wb_ack)      // not used: RD-02190 relies on the fixed EFB access time
+        .wb_ack_o (wb_ack)      // not used by the bridge (fixed two-clock access); used by the REFRESH lockout
     );
+
+    // -------------------------------------------------------------------------
+    // REFRESH lockout
+    //
+    // After a REFRESH command (0x79 00 00) completes, any further access to the
+    // configuration interface during tREFRESH aborts the refresh and leaves the
+    // device unprogrammed (FPGA-IPUG-02287 Table 6.15). The REFRESH frame ends
+    // with the frame-close write (0x70 <= 0x00) that the bridge issues on STOP.
+    // From then on the bridge is disabled (bridge_enable = 0: SCL/SDA inputs
+    // masked, SDA released, so the target NACKs and makes no WISHBONE access).
+    // The refresh reconfigures the device, which clears the lockout. If it does
+    // not take place, the target comes back after 2^REFRESH_LOCK_BIT clocks.
+    // Writes are tracked on wb_ack, which the EFB returns on the second clock of
+    // each access (design plan S2).
+    // -------------------------------------------------------------------------
+    logic                    wb_wr_done;
+    logic                    cmd_first;     // next 0x71 byte is the command opcode
+    logic                    cmd_refresh;   // the open frame carries REFRESH
+    logic [REFRESH_LOCK_BIT:0] lock_cnt;
+
+    assign wb_wr_done = wb_cyc && wb_stb && wb_we && wb_ack;
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            cmd_first    <= 1'b0;
+            cmd_refresh  <= 1'b0;
+            refresh_lock <= 1'b0;
+            lock_cnt     <= '0;
+        end else if (refresh_lock) begin
+            lock_cnt <= lock_cnt + 1'b1;
+            if (lock_cnt[REFRESH_LOCK_BIT])
+                refresh_lock <= 1'b0;
+        end else if (wb_wr_done) begin
+            if (wb_adr == 8'h70 && wb_dat_w[7]) begin           // frame open
+                cmd_first   <= 1'b1;
+                cmd_refresh <= 1'b0;
+            end else if (wb_adr == 8'h71 && cmd_first) begin    // opcode
+                cmd_first   <= 1'b0;
+                cmd_refresh <= (wb_dat_w == 8'h79);
+            end else if (wb_adr == 8'h70 && !wb_dat_w[7]) begin // frame close
+                cmd_first    <= 1'b0;
+                cmd_refresh  <= 1'b0;
+                refresh_lock <= cmd_refresh;
+                lock_cnt     <= '0;
+            end
+        end
+    end
 
     // -------------------------------------------------------------------------
     // LEDs

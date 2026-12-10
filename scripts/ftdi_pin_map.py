@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Find which FT2232H channel B pin reaches the global I2C bus (MachXO3-9400 Development Board).
+"""Find which FT2232H channel B pin reaches the global I2C bus (MachXO4 Development Board).
 
 Each channel B pin (BDBUS0..7, BCBUS0..7) is held low in turn for --hold-ms (open drain: only the
 direction bit is set, the output value is 0), while channel A (JTAG) captures B12/A12/K1/K2 with
-the boundary-scan SAMPLE instruction (non-intrusive). Needs a running image that pulls the bus up.
-Cell numbers from the Lattice BSDL LCMXO3LF_9400C_XXBG484 rev 1.1 (see bus_connectivity.py).
+the boundary-scan SAMPLE instruction (non-intrusive). Needs a running image or board pull-ups.
+Diagnostic only: use it if bus_connectivity.py fails. Cell numbers from the Lattice BSDL
+LFMXO4_110HC_CABGA484 (FPGA-MD-02108, see bus_connectivity.py).
+Usage: ftdi_pin_map.py <jtag-url> <i2c-url>   (bus:address form, e.g. ftdi://ftdi:2232:3:1b/1 and /2)
 """
 import sys
 import time
@@ -13,11 +15,13 @@ from pyftdi.ftdi import Ftdi
 from pyftdi.jtag import JtagEngine
 from bus_connectivity import CELLS, IDCODE, OP_IDCODE, OP_SAMPLE, BSR_LEN, read_dr_int
 
-JTAG_URL = "ftdi://ftdi:2232:FT_XO33CYK16/1"
-I2C_URL = "ftdi://ftdi:2232:FT_XO33CYK16/2"
 
 
 def main() -> int:
+    if len(sys.argv) != 3:
+        print(__doc__)
+        return 2
+    JTAG_URL, I2C_URL = sys.argv[1], sys.argv[2]
     hold = 0.02
     jtag = JtagEngine(frequency=1e6)
     jtag.configure(JTAG_URL)

@@ -1,0 +1,2003 @@
+-- ********************************************************************
+-- * LFMXO4_110HC BSDL Model                                          *
+-- *                                                                  *
+-- *  FPGA-MD-02108 ver. 1.0
+-- *                                                                  *
+-- * File Revision: 1.00                                              *
+-- * File Date:         5/15/2025                                     *
+-- *                                                                  *
+-- * Standard Test Access Port and Boundary-Scan Architecture         *
+-- * VHDL Description File                                            *
+-- *                                                                  *
+-- * This BSDL file is created by genBSDL V1.6 according to:          *
+-- * - IEEE Standard 1149.1-2001                                      *
+-- *                                                                  *
+-- * Generated with:                                                  *
+-- * - PKT Rev: 1                                                     *
+-- * - BSR Rev:  1.3                                                  *
+-- * - OPCODE Rev:  1.1                                               *
+-- *                                                                  *
+-- * This BSDL has been validated for syntax and semantics            *
+-- * compliance to IEEE 1149.1 using:                                 *
+-- * - Goepel BSDL Syntax Checker V3.1.2                              *
+-- * - Agilent BSDL Validation Service                                *
+-- * - Intellitech BSDL Syntax Checker                                *
+-- *                                                                  *
+-- *  Copyright 2014 - 2016                                           *
+-- *  Lattice Semiconductor Corporation                               *
+-- *  5555 NE Moore Ct.                                               *
+-- *  Hillsboro, OR 97124                                             *
+-- *                                                                  *
+-- *  All rights reserved.  No part of this program or publication    *
+-- *  may be reproduced, transmitted, transcribed, stored in a        *
+-- *  retrieval system, or translated into any language or            *
+-- *  computer language, in any form or by any means without this     *
+-- *  notice appearing within.                                        *
+-- ********************************************************************
+-- *                                                                  *
+-- *                           IMPORTANT                              *
+-- *                                                                  *
+-- * The following is a BSDL file that tests all of the I/O pins      *
+-- * as bi-directional pins. The functionality of the BSCAN register  *
+-- * for this device is dependent of the pattern programmed into the  *
+-- * device. If the device is configured to use LVDS pairs or VREF    *
+-- * signals, an application specific BSDL file is required.          *
+-- * If any IOs are configured as output only, the device needs to be *
+-- * erased and re-programmed to bi-directional pin or use power      *
+-- * cycle to reset to default state. Otherwise, an application-      *
+-- * specific BSDL file is required.                                  *
+-- *                                                                  *
+-- * For Further assistance, please contact Tech Support at           *
+-- *       1-800-LATTICE or techsupport@latticesemi.com               *
+-- ********************************************************************
+-- *                                                                  *
+-- *                          REVISION HISTORY                        *
+-- * Revision: 1.00                                                   *
+-- *  - Final version.                                                *
+-- *                                                                  *
+-- ********************************************************************
+entity LFMXO4_110HC_CABGA484 is 
+
+	generic (PHYSICAL_PIN_MAP : string := "cabga484");
+		port (
+	                PL2A  :  inout bit;
+	                PL2B  :  inout bit;
+	                PL2C  :  inout bit;
+	                PL2D  :  inout bit;
+	                PL3A  :  inout bit;
+	                PL3B  :  inout bit;
+	                PL3C  :  inout bit;
+	                PL3D  :  inout bit;
+	                PL4A  :  inout bit;
+	                PL4B  :  inout bit;
+	                PL4C  :  inout bit;
+	                PL4D  :  inout bit;
+	                PL5A  :  inout bit;
+	                PL5B  :  inout bit;
+	                PL5C  :  inout bit;
+	                PL5D  :  inout bit;
+	                PL6A  :  inout bit;
+	                PL6B  :  inout bit;
+	                PL6C  :  inout bit;
+	                PL6D  :  inout bit;
+	                PL7A  :  inout bit;
+	                PL7B  :  inout bit;
+	                PL7C  :  inout bit;
+	                PL7D  :  inout bit;
+	               PL10A  :  inout bit;
+	               PL10B  :  inout bit;
+	               PL10C  :  inout bit;
+	               PL10D  :  inout bit;
+	               PL11A  :  inout bit;
+	               PL11B  :  inout bit;
+	               PL11C  :  inout bit;
+	               PL11D  :  inout bit;
+	               PL12A  :  inout bit;
+	               PL12B  :  inout bit;
+	               PL12C  :  inout bit;
+	               PL12D  :  inout bit;
+	               PL13A  :  inout bit;
+	               PL13B  :  inout bit;
+	               PL13C  :  inout bit;
+	               PL13D  :  inout bit;
+	               PL14A  :  inout bit;
+	               PL14C  :  inout bit;
+	               PL14B  :  inout bit;
+	               PL14D  :  inout bit;
+	               PL16A  :  inout bit;
+	               PL16B  :  inout bit;
+	               PL16C  :  inout bit;
+	               PL16D  :  inout bit;
+	               PL17A  :  inout bit;
+	               PL17B  :  inout bit;
+	               PL17C  :  inout bit;
+	               PL17D  :  inout bit;
+	               PL18A  :  inout bit;
+	               PL18B  :  inout bit;
+	               PL18C  :  inout bit;
+	               PL18D  :  inout bit;
+	               PL19A  :  inout bit;
+	               PL19B  :  inout bit;
+	               PL19C  :  inout bit;
+	               PL19D  :  inout bit;
+	               PL20A  :  inout bit;
+	               PL20B  :  inout bit;
+	               PL20C  :  inout bit;
+	               PL20D  :  inout bit;
+	               PL21A  :  inout bit;
+	               PL21B  :  inout bit;
+	               PL21C  :  inout bit;
+	               PL21D  :  inout bit;
+	               PL24A  :  inout bit;
+	               PL24B  :  inout bit;
+	               PL24C  :  inout bit;
+	               PL24D  :  inout bit;
+	               PL25A  :  inout bit;
+	               PL25B  :  inout bit;
+	               PL25C  :  inout bit;
+	               PL25D  :  inout bit;
+	               PL26A  :  inout bit;
+	               PL26B  :  inout bit;
+	               PL26C  :  inout bit;
+	               PL26D  :  inout bit;
+	               PL27A  :  inout bit;
+	               PL27B  :  inout bit;
+	               PL27C  :  inout bit;
+	               PL27D  :  inout bit;
+	               PL28A  :  inout bit;
+	               PL28B  :  inout bit;
+	               PL28C  :  inout bit;
+	               PL28D  :  inout bit;
+	               PL29A  :  inout bit;
+	               PL29B  :  inout bit;
+	               PL29C  :  inout bit;
+	               PL29D  :  inout bit;
+	               PL30A  :  inout bit;
+	               PL30B  :  inout bit;
+	               PL30C  :  inout bit;
+	               PL30D  :  inout bit;
+	                PB5A  :  inout bit;
+	                PB5B  :  inout bit;
+	                PB5C  :  inout bit;
+	                PB5D  :  inout bit;
+	                PB7A  :  inout bit;
+	                PB7B  :  inout bit;
+	                PB7C  :  inout bit;
+	                PB7D  :  inout bit;
+	                PB8C  :  inout bit;
+	                PB8D  :  inout bit;
+	                PB8A  :  inout bit;
+	                PB8B  :  inout bit;
+	               PB10A  :  inout bit;
+	               PB10B  :  inout bit;
+	               PB10C  :  inout bit;
+	               PB10D  :  inout bit;
+	               PB11A  :  inout bit;
+	               PB11B  :  inout bit;
+	               PB11C  :  inout bit;
+	               PB11D  :  inout bit;
+	               PB13C  :  inout bit;
+	               PB13D  :  inout bit;
+	               PB13A  :  inout bit;
+	               PB13B  :  inout bit;
+	               PB16A  :  inout bit;
+	               PB16B  :  inout bit;
+	               PB16C  :  inout bit;
+	               PB16D  :  inout bit;
+	               PB18A  :  inout bit;
+	               PB18B  :  inout bit;
+	               PB18C  :  inout bit;
+	               PB18D  :  inout bit;
+	               PB19A  :  inout bit;
+	               PB19B  :  inout bit;
+	               PB19C  :  inout bit;
+	               PB19D  :  inout bit;
+	               PB21C  :  inout bit;
+	               PB21D  :  inout bit;
+	               PB21A  :  inout bit;
+	               PB21B  :  inout bit;
+	               PB22A  :  inout bit;
+	               PB22B  :  inout bit;
+	               PB22C  :  inout bit;
+	               PB22D  :  inout bit;
+	               PB24A  :  inout bit;
+	               PB24B  :  inout bit;
+	               PB24C  :  inout bit;
+	               PB24D  :  inout bit;
+	               PB27C  :  inout bit;
+	               PB27D  :  inout bit;
+	               PB27A  :  inout bit;
+	               PB27B  :  inout bit;
+	               PB29A  :  inout bit;
+	               PB29B  :  inout bit;
+	               PB29C  :  inout bit;
+	               PB29D  :  inout bit;
+	               PB30A  :  inout bit;
+	               PB30B  :  inout bit;
+	               PB30C  :  inout bit;
+	               PB30D  :  inout bit;
+	               PB32C  :  inout bit;
+	               PB32D  :  inout bit;
+	               PB32A  :  inout bit;
+	               PB32B  :  inout bit;
+	               PB33A  :  inout bit;
+	               PB33B  :  inout bit;
+	               PB33C  :  inout bit;
+	               PB33D  :  inout bit;
+	               PB35A  :  inout bit;
+	               PB35B  :  inout bit;
+	               PB35C  :  inout bit;
+	               PB35D  :  inout bit;
+	               PB38A  :  inout bit;
+	               PB38B  :  inout bit;
+	               PB38C  :  inout bit;
+	               PB38D  :  inout bit;
+	               PB40A  :  inout bit;
+	               PB40B  :  inout bit;
+	               PB40C  :  inout bit;
+	               PB40D  :  inout bit;
+	               PB41C  :  inout bit;
+	               PB41D  :  inout bit;
+	               PB41A  :  inout bit;
+	               PB41B  :  inout bit;
+	               PB43A  :  inout bit;
+	               PB43B  :  inout bit;
+	               PB43C  :  inout bit;
+	               PB43D  :  inout bit;
+	               PB44A  :  inout bit;
+	               PB44B  :  inout bit;
+	               PB44C  :  inout bit;
+	               PB44D  :  inout bit;
+	               PB46A  :  inout bit;
+	               PB46B  :  inout bit;
+	               PB46C  :  inout bit;
+	               PB46D  :  inout bit;
+	               PR30D  :  inout bit;
+	               PR30B  :  inout bit;
+	               PR30C  :  inout bit;
+	               PR30A  :  inout bit;
+	               PR29D  :  inout bit;
+	               PR29B  :  inout bit;
+	               PR29C  :  inout bit;
+	               PR29A  :  inout bit;
+	               PR28D  :  inout bit;
+	               PR28B  :  inout bit;
+	               PR28C  :  inout bit;
+	               PR28A  :  inout bit;
+	               PR27D  :  inout bit;
+	               PR27B  :  inout bit;
+	               PR27C  :  inout bit;
+	               PR27A  :  inout bit;
+	               PR26D  :  inout bit;
+	               PR26B  :  inout bit;
+	               PR26C  :  inout bit;
+	               PR26A  :  inout bit;
+	               PR25D  :  inout bit;
+	               PR25B  :  inout bit;
+	               PR25C  :  inout bit;
+	               PR25A  :  inout bit;
+	               PR24D  :  inout bit;
+	               PR24B  :  inout bit;
+	               PR24C  :  inout bit;
+	               PR24A  :  inout bit;
+	               PR21D  :  inout bit;
+	               PR21B  :  inout bit;
+	               PR21C  :  inout bit;
+	               PR21A  :  inout bit;
+	               PR20D  :  inout bit;
+	               PR20B  :  inout bit;
+	               PR20C  :  inout bit;
+	               PR20A  :  inout bit;
+	               PR19D  :  inout bit;
+	               PR19B  :  inout bit;
+	               PR19C  :  inout bit;
+	               PR19A  :  inout bit;
+	               PR18D  :  inout bit;
+	               PR18B  :  inout bit;
+	               PR18C  :  inout bit;
+	               PR18A  :  inout bit;
+	               PR17D  :  inout bit;
+	               PR17B  :  inout bit;
+	               PR17C  :  inout bit;
+	               PR17A  :  inout bit;
+	               PR16D  :  inout bit;
+	               PR16B  :  inout bit;
+	               PR16C  :  inout bit;
+	               PR16A  :  inout bit;
+	               PR14D  :  inout bit;
+	               PR14B  :  inout bit;
+	               PR14C  :  inout bit;
+	               PR14A  :  inout bit;
+	               PR13D  :  inout bit;
+	               PR13B  :  inout bit;
+	               PR13C  :  inout bit;
+	               PR13A  :  inout bit;
+	               PR12D  :  inout bit;
+	               PR12B  :  inout bit;
+	               PR12C  :  inout bit;
+	               PR12A  :  inout bit;
+	               PR11D  :  inout bit;
+	               PR11B  :  inout bit;
+	               PR11C  :  inout bit;
+	               PR11A  :  inout bit;
+	               PR10D  :  inout bit;
+	               PR10B  :  inout bit;
+	               PR10C  :  inout bit;
+	               PR10A  :  inout bit;
+	                PR7D  :  inout bit;
+	                PR7B  :  inout bit;
+	                PR7C  :  inout bit;
+	                PR7A  :  inout bit;
+	                PR6D  :  inout bit;
+	                PR6B  :  inout bit;
+	                PR6C  :  inout bit;
+	                PR6A  :  inout bit;
+	                PR5D  :  inout bit;
+	                PR5B  :  inout bit;
+	                PR5C  :  inout bit;
+	                PR5A  :  inout bit;
+	                PR4D  :  inout bit;
+	                PR4B  :  inout bit;
+	                PR4C  :  inout bit;
+	                PR4A  :  inout bit;
+	                PR3D  :  inout bit;
+	                PR3B  :  inout bit;
+	                PR3C  :  inout bit;
+	                PR3A  :  inout bit;
+	                PR2D  :  inout bit;
+	                PR2B  :  inout bit;
+	                PR2C  :  inout bit;
+	                PR2A  :  inout bit;
+	               PT44B  :  inout bit;
+	               PT44D  :  inout bit;
+	               PT44A  :  inout bit;
+	               PT44C  :  inout bit;
+	               PT43D  :  inout bit;
+	               PT43B  :  inout bit;
+	               PT43C  :  inout bit;
+	               PT42B  :  inout bit;
+	               PT42D  :  inout bit;
+	               PT42A  :  inout bit;
+	               PT42C  :  inout bit;
+	               PT41D  :  inout bit;
+	               PT41B  :  inout bit;
+	               PT41C  :  inout bit;
+	               PT41A  :  inout bit;
+	               PT40D  :  inout bit;
+	               PT40B  :  inout bit;
+	               PT40C  :  inout bit;
+	               PT40A  :  inout bit;
+	               PT39B  :  inout bit;
+	               PT39D  :  inout bit;
+	               PT39A  :  inout bit;
+	               PT39C  :  inout bit;
+	               PT38D  :  inout bit;
+	               PT38B  :  inout bit;
+	               PT38C  :  inout bit;
+	               PT38A  :  inout bit;
+	               PT31B  :  inout bit;
+	               PT31D  :  inout bit;
+	               PT31A  :  inout bit;
+	               PT31C  :  inout bit;
+	               PT30D  :  inout bit;
+	               PT30B  :  inout bit;
+	               PT30C  :  inout bit;
+	               PT30A  :  inout bit;
+	               PT29B  :  inout bit;
+	               PT29D  :  inout bit;
+	               PT29A  :  inout bit;
+	               PT29C  :  inout bit;
+	               PT28D  :  inout bit;
+	               PT28B  :  inout bit;
+	               PT28C  :  inout bit;
+	               PT28A  :  inout bit;
+	               PT27B  :  inout bit;
+	               PT27D  :  inout bit;
+	               PT27A  :  inout bit;
+	               PT27C  :  inout bit;
+	               PT24B  :  inout bit;
+	               PT24D  :  inout bit;
+	               PT24A  :  inout bit;
+	               PT24C  :  inout bit;
+	               PT23D  :  inout bit;
+	               PT23B  :  inout bit;
+	               PT23C  :  inout bit;
+	               PT23A  :  inout bit;
+	               PT22B  :  inout bit;
+	                 TMS  :  in bit;
+	               PT22A  :  inout bit;
+	                 TCK  :  in bit;
+	               PT21B  :  inout bit;
+	               PT21D  :  inout bit;
+	               PT21A  :  inout bit;
+	               PT21C  :  inout bit;
+	               PT20D  :  inout bit;
+	               PT20B  :  inout bit;
+	               PT20C  :  inout bit;
+	               PT20A  :  inout bit;
+	               PT15B  :  inout bit;
+	                 TDI  :  in bit;
+	               PT15A  :  inout bit;
+	                 TDO  :  out bit;
+	               PT14D  :  inout bit;
+	               PT14B  :  inout bit;
+	               PT14C  :  inout bit;
+	               PT14A  :  inout bit;
+	               PT13D  :  inout bit;
+	               PT13B  :  inout bit;
+	               PT13C  :  inout bit;
+	               PT13A  :  inout bit;
+	               PT12B  :  inout bit;
+	               PT12D  :  inout bit;
+	               PT12A  :  inout bit;
+	               PT12C  :  inout bit;
+	               PT11D  :  inout bit;
+	               PT11B  :  inout bit;
+	               PT11C  :  inout bit;
+	               PT10D  :  inout bit;
+	               PT10B  :  inout bit;
+	               PT10C  :  inout bit;
+	               PT10A  :  inout bit;
+	                PT9D  :  inout bit;
+	                PT9B  :  inout bit;
+	                PT9C  :  inout bit;
+	                PT9A  :  inout bit;
+	                 GND  :  linkage bit_vector (1 to 53);
+	                 VCC  :  linkage bit_vector (1 to 12);
+	              VCCIO0  :  linkage bit_vector (1 to 10);
+	              VCCIO1  :  linkage bit_vector (1 to 9);
+	              VCCIO2  :  linkage bit_vector (1 to 9);
+	              VCCIO3  :  linkage bit_vector (1 to 3);
+	              VCCIO4  :  linkage bit_vector (1 to 3);
+	              VCCIO5  :  linkage bit_vector (1 to 3));
+-- Version Control
+	use STD_1149_1_2001.all;	-- 1149.1-2001 attributes
+
+-- Component Conformance Statement
+	attribute COMPONENT_CONFORMANCE of LFMXO4_110HC_CABGA484 : entity is "STD_1149_1_2001";
+
+-- Device Package Pin Mapping
+	attribute PIN_MAP of LFMXO4_110HC_CABGA484 : entity is PHYSICAL_PIN_MAP;
+
+	constant cabga484 : PIN_MAP_STRING :=
+		"        PL2A:   D3, " &
+		"        PL2B:   D4, " &
+		"        PL2C:   F6, " &
+		"        PL2D:   G7, " &
+		"        PL3A:   E4, " & --secfnc L_GPLLT_FB 
+		"        PL3B:   F5, " & --secfnc L_GPLLC_FB 
+		"        PL3C:   G6, " &
+		"        PL3D:   H7, " &
+		"        PL4A:   C1, " & --secfnc L_GPLLT_IN 
+		"        PL4B:   D2, " & --secfnc L_GPLLC_IN 
+		"        PL4C:   G5, " &
+		"        PL4D:   H6, " &
+		"        PL5A:   D1, " &
+		"        PL5B:   E2, " &
+		"        PL5C:   E3, " &
+		"        PL5D:   F4, " &
+		"        PL6A:   E1, " &
+		"        PL6B:   F1, " &
+		"        PL6C:   G3, " &
+		"        PL6D:   G4, " &
+		"        PL7A:   G2, " & --secfnc PCLKT5_0 
+		"        PL7B:   G1, " & --secfnc PCLKC5_0 
+		"        PL7C:   H4, " &
+		"        PL7D:   H3, " &
+		"       PL10A:   H2, " &
+		"       PL10B:   H1, " &
+		"       PL10C:   J7, " &
+		"       PL10D:   J6, " &
+		"       PL11A:   H5, " &
+		"       PL11B:   J5, " &
+		"       PL11C:   J4, " &
+		"       PL11D:   J3, " &
+		"       PL12A:   J2, " &
+		"       PL12B:   J1, " &
+		"       PL12C:   K7, " &
+		"       PL12D:   K6, " &
+		"       PL13A:   L7, " &
+		"       PL13B:   K5, " &
+		"       PL13C:   K4, " &
+		"       PL13D:   K3, " &
+		"       PL14A:   K2, " &
+		"       PL14C:   L6, " &
+		"       PL14B:   K1, " &
+		"       PL14D:   L5, " &
+		"       PL16A:   L1, " & --secfnc PCLKT4_0 
+		"       PL16B:   M2, " & --secfnc PCLKC4_0 
+		"       PL16C:   L3, " &
+		"       PL16D:   L4, " &
+		"       PL17A:   M1, " &
+		"       PL17B:   N1, " &
+		"       PL17C:   M6, " &
+		"       PL17D:   M5, " &
+		"       PL18A:   N2, " &
+		"       PL18B:   P1, " &
+		"       PL18C:   N3, " &
+		"       PL18D:   N4, " &
+		"       PL19A:   P2, " &
+		"       PL19B:   R1, " &
+		"       PL19C:   P3, " &
+		"       PL19D:   M7, " &
+		"       PL20A:   P4, " &
+		"       PL20B:   N5, " &
+		"       PL20C:   N6, " &
+		"       PL20D:   N7, " &
+		"       PL21A:   R2, " &
+		"       PL21B:   T1, " &
+		"       PL21C:   P5, " &
+		"       PL21D:   P6, " &
+		"       PL24A:   R3, " &
+		"       PL24B:   R4, " &
+		"       PL24C:   R5, " &
+		"       PL24D:   P7, " &
+		"       PL25A:   T2, " &
+		"       PL25B:   U1, " &
+		"       PL25C:   R6, " &
+		"       PL25D:   R7, " &
+		"       PL26A:   T3, " &
+		"       PL26B:   T4, " &
+		"       PL26C:   T5, " &
+		"       PL26D:   T6, " &
+		"       PL27A:   U2, " & --secfnc PCLKT3_0 
+		"       PL27B:   V1, " & --secfnc PCLKC3_0 
+		"       PL27C:   U3, " &
+		"       PL27D:   U4, " &
+		"       PL28A:   W1, " &
+		"       PL28B:   W2, " &
+		"       PL28C:   V4, " &
+		"       PL28D:   U5, " &
+		"       PL29A:   Y1, " &
+		"       PL29B:  AA1, " &
+		"       PL29C:   W3, " &
+		"       PL29D:   Y2, " &
+		"       PL30A:   Y3, " &
+		"       PL30B:   W4, " &
+		"       PL30C:   V5, " &
+		"       PL30D:   T7, " &
+		"        PB5A:  AA2, " &
+		"        PB5B:  AB2, " &
+		"        PB5C:   V6, " &
+		"        PB5D:   U6, " &
+		"        PB7A:  AA3, " & --secfnc CSSPIN_MD4_TDOB 
+		"        PB7B:  AB3, " &
+		"        PB7C:   Y4, " &
+		"        PB7D:   W5, " &
+		"        PB8C:   U7, " &
+		"        PB8D:   T8, " &
+		"        PB8A:  AA4, " &
+		"        PB8B:  AB4, " &
+		"       PB10A:  AA5, " &
+		"       PB10B:  AB5, " &
+		"       PB10C:   Y5, " &
+		"       PB10D:   Y6, " &
+		"       PB11A:  AA6, " &
+		"       PB11B:  AB6, " &
+		"       PB11C:   W6, " &
+		"       PB11D:   V7, " &
+		"       PB13C:   V8, " &
+		"       PB13D:   U8, " &
+		"       PB13A:  AA7, " &
+		"       PB13B:  AB7, " &
+		"       PB16A:   T9, " & --secfnc MCLK_CCLK 
+		"       PB16B:   U9, " & --secfnc SO_SPISO_IO1_MD1_TDIL 
+		"       PB16C:   V9, " &
+		"       PB16D:   W8, " &
+		"       PB18A:  AA8, " &
+		"       PB18B:  AB8, " &
+		"       PB18C:   Y8, " &
+		"       PB18D:   W9, " &
+		"       PB19A:  AA9, " &
+		"       PB19B:  AB9, " &
+		"       PB19C:  T10, " &
+		"       PB19D:  U10, " &
+		"       PB21C:   Y9, " &
+		"       PB21D:  Y10, " &
+		"       PB21A:  V10, " &
+		"       PB21B:  W10, " &
+		"       PB22A: AA10, " & --secfnc PCLKT2_0_INTEST_OVER 
+		"       PB22B: AB10, " & --secfnc PCLKC2_0 
+		"       PB22C:  T11, " &
+		"       PB22D:  U11, " &
+		"       PB24A: AA11, " &
+		"       PB24B: AB11, " &
+		"       PB24C:  V11, " &
+		"       PB24D:  Y11, " &
+		"       PB27C:  U12, " &
+		"       PB27D:  V12, " &
+		"       PB27A:  Y12, " &
+		"       PB27B:  T12, " &
+		"       PB29A: AB12, " & --secfnc PCLKT2_1_INTEST_OVER 
+		"       PB29B: AA12, " & --secfnc PCLKC2_1 
+		"       PB29C:  V13, " &
+		"       PB29D:  U13, " &
+		"       PB30A: AB13, " &
+		"       PB30B: AA13, " &
+		"       PB30C:  Y13, " &
+		"       PB30D:  W13, " &
+		"       PB32C:  U14, " &
+		"       PB32D:  V14, " &
+		"       PB32A:  T13, " &
+		"       PB32B:  T14, " &
+		"       PB33A: AB14, " &
+		"       PB33B: AA14, " &
+		"       PB33C:  Y14, " &
+		"       PB33D:  W14, " &
+		"       PB35A: AB15, " &
+		"       PB35B: AA15, " &
+		"       PB35C:  Y15, " &
+		"       PB35D:  W15, " &
+		"       PB38A: AB16, " &
+		"       PB38B: AA16, " &
+		"       PB38C:  V15, " &
+		"       PB38D:  U15, " &
+		"       PB40A: AB17, " &
+		"       PB40B: AA17, " &
+		"       PB40C:  Y17, " &
+		"       PB40D:  V16, " &
+		"       PB41C:  Y18, " &
+		"       PB41D:  W17, " &
+		"       PB41A: AB18, " &
+		"       PB41B: AA18, " &
+		"       PB43A: AB19, " &
+		"       PB43B: AA19, " &
+		"       PB43C:  T15, " &
+		"       PB43D:  U16, " &
+		"       PB44A: AB20, " &
+		"       PB44B: AA20, " &
+		"       PB44C:  Y19, " &
+		"       PB44D:  W18, " &
+		"       PB46A: AB21, " & --secfnc SN_MD5_SCAN_SHFT_ENB_TDIB 
+		"       PB46B: AA21, " & --secfnc SI_SISPI_IO0_MD0_TDOR 
+		"       PB46C:  V17, " &
+		"       PB46D:  T16, " &
+		"       PR30D:  Y20, " &
+		"       PR30B:  W20, " &
+		"       PR30C:  W19, " &
+		"       PR30A:  V18, " &
+		"       PR29D:  V19, " &
+		"       PR29B:  Y21, " &
+		"       PR29C:  U17, " &
+		"       PR29A: AA22, " &
+		"       PR28D:  U18, " &
+		"       PR28B:  W21, " &
+		"       PR28C:  U19, " &
+		"       PR28A:  Y22, " &
+		"       PR27D:  U20, " &
+		"       PR27B:  T18, " &
+		"       PR27C:  T17, " &
+		"       PR27A:  T19, " &
+		"       PR26D:  T20, " &
+		"       PR26B:  R17, " &
+		"       PR26C:  R16, " &
+		"       PR26A:  R18, " &
+		"       PR25D:  R19, " &
+		"       PR25B:  W22, " &
+		"       PR25C:  R20, " &
+		"       PR25A:  V22, " &
+		"       PR24D:  U21, " &
+		"       PR24B:  P16, " &
+		"       PR24C:  U22, " &
+		"       PR24A:  P17, " &
+		"       PR21D:  P18, " &
+		"       PR21B:  T21, " &
+		"       PR21C:  P19, " &
+		"       PR21A:  T22, " &
+		"       PR20D:  P20, " &
+		"       PR20B:  R21, " &
+		"       PR20C:  P22, " &
+		"       PR20A:  R22, " &
+		"       PR19D:  N19, " &
+		"       PR19B:  P21, " &
+		"       PR19C:  N20, " &
+		"       PR19A:  N22, " &
+		"       PR18D:  N18, " &
+		"       PR18B:  N16, " &
+		"       PR18C:  N17, " &
+		"       PR18A:  M16, " &
+		"       PR17D:  M19, " &
+		"       PR17B:  M21, " & --secfnc PCLKC1_0 
+		"       PR17C:  M20, " &
+		"       PR17A:  M22, " & --secfnc PCLKT1_0 
+		"       PR16D:  M17, " &
+		"       PR16B:  L21, " &
+		"       PR16C:  L22, " &
+		"       PR16A:  K22, " &
+		"       PR14D:  L20, " &
+		"       PR14B:  L16, " &
+		"       PR14C:  L19, " &
+		"       PR14A:  L17, " &
+		"       PR13D:  K16, " &
+		"       PR13B:  K18, " &
+		"       PR13C:  K17, " &
+		"       PR13A:  K19, " &
+		"       PR12D:  K20, " &
+		"       PR12B:  J22, " &
+		"       PR12C:  J20, " &
+		"       PR12A:  J21, " &
+		"       PR11D:  J19, " &
+		"       PR11B:  J17, " &
+		"       PR11C:  J18, " &
+		"       PR11A:  J16, " &
+		"       PR10D:  H16, " &
+		"       PR10B:  H18, " &
+		"       PR10C:  H17, " &
+		"       PR10A:  H19, " &
+		"        PR7D:  H20, " &
+		"        PR7B:  H21, " &
+		"        PR7C:  G17, " &
+		"        PR7A:  H22, " &
+		"        PR6D:  G18, " &
+		"        PR6B:  G20, " &
+		"        PR6C:  G19, " &
+		"        PR6A:  G21, " &
+		"        PR5D:  F19, " &
+		"        PR5B:  G22, " &
+		"        PR5C:  F18, " &
+		"        PR5A:  F22, " &
+		"        PR4D:  E20, " &
+		"        PR4B:  E21, " &
+		"        PR4C:  E19, " &
+		"        PR4A:  E22, " &
+		"        PR3D:  D20, " &
+		"        PR3B:  D21, " & --secfnc R_GPLLC_IN 
+		"        PR3C:  D19, " &
+		"        PR3A:  D22, " & --secfnc R_GPLLT_IN 
+		"        PR2D:  G16, " &
+		"        PR2B:  C22, " & --secfnc R_GPLLC_FB 
+		"        PR2C:  F17, " &
+		"        PR2A:  C21, " & --secfnc R_GPLLT_FB 
+		"       PT44B:  B22, " & --secfnc R_GPLLC_MFGOUT1 
+		"       PT44D:  E17, " & --secfnc DONE 
+		"       PT44A:  A21, " & --secfnc R_GPLLT_MFGOUT1 
+		"       PT44C:  F16, " & --secfnc INITN 
+		"       PT43D:  C20, " &
+		"       PT43B:  B21, " & --secfnc R_GPLLC_MFGOUT2 
+		"       PT43C:  C19, " &
+		"       PT42B:  B20, " &
+		"       PT42D:  G15, " &
+		"       PT42A:  A19, " &
+		"       PT42C:  F15, " &
+		"       PT41D:  D18, " &
+		"       PT41B:  B19, " &
+		"       PT41C:  C18, " &
+		"       PT41A:  A18, " &
+		"       PT40D:  D17, " &
+		"       PT40B:  B18, " &
+		"       PT40C:  E16, " &
+		"       PT40A:  A17, " &
+		"       PT39B:  B17, " &
+		"       PT39D:  D16, " &
+		"       PT39A:  A16, " &
+		"       PT39C:  C17, " &
+		"       PT38D:  D15, " &
+		"       PT38B:  B15, " &
+		"       PT38C:  C15, " &
+		"       PT38A:  A15, " &
+		"       PT31B:  F14, " &
+		"       PT31D:  E15, " & --secfnc PROGRAMN 
+		"       PT31A:  G14, " &
+		"       PT31C:  E14, " & --secfnc JTAGENB_MD6_TDIR 
+		"       PT30D:  D14, " &
+		"       PT30B:  B14, " &
+		"       PT30C:  C14, " &
+		"       PT30A:  A14, " &
+		"       PT29B:  B13, " &
+		"       PT29D:  D13, " &
+		"       PT29A:  A13, " &
+		"       PT29C:  C13, " &
+		"       PT28D:  F13, " &
+		"       PT28B:  F12, " &
+		"       PT28C:  E13, " &
+		"       PT28A:  G12, " &
+		"       PT27B:  E12, " &
+		"       PT27D:  A12, " & --secfnc SDA_IO3_MD3_ATB_FORCE_PCLKC0_0_TDOT 
+		"       PT27A:  D12, " &
+		"       PT27C:  B12, " & --secfnc SCL_IO2_MD2_ATB_SENSE_PCLKT0_0 
+		"       PT24B:  A11, " &
+		"       PT24D:  D11, " &
+		"       PT24A:  B11, " &
+		"       PT24C:  E11, " &
+		"       PT23D:  F11, " &
+		"       PT23B:  A10, " & --secfnc PCLKC0_1 
+		"       PT23C:  G11, " &
+		"       PT23A:  B10, " & --secfnc PCLKT0_1 
+		"       PT22B:  E10, " &
+		"         TMS:  C10, " & --secfnc TMS 
+		"       PT22A:  F10, " &
+		"         TCK:  D10, " & --secfnc TCK_TEST_CLK 
+		"       PT21B:   A9, " &
+		"       PT21D:   G9, " &
+		"       PT21A:   B9, " &
+		"       PT21C:   F9, " &
+		"       PT20D:   D9, " &
+		"       PT20B:   A8, " &
+		"       PT20C:   C9, " &
+		"       PT20A:   B8, " &
+		"       PT15B:   D8, " &
+		"         TDI:   E9, " & --secfnc TDI_MD7 
+		"       PT15A:   C8, " &
+		"         TDO:   E8, " & --secfnc TDO 
+		"       PT14D:   D7, " &
+		"       PT14B:   A7, " &
+		"       PT14C:   C6, " &
+		"       PT14A:   B6, " &
+		"       PT13D:   E7, " &
+		"       PT13B:   A6, " &
+		"       PT13C:   D6, " &
+		"       PT13A:   B5, " &
+		"       PT12B:   A5, " &
+		"       PT12D:   C5, " &
+		"       PT12A:   B4, " &
+		"       PT12C:   D5, " &
+		"       PT11D:   G8, " &
+		"       PT11B:   A4, " & --secfnc L_GPLLC_MFGOUT1 
+		"       PT11C:   F8, " &
+		"       PT10D:   C4, " &
+		"       PT10B:   A3, " &
+		"       PT10C:   C3, " &
+		"       PT10A:   B2, " &
+		"        PT9D:   F7, " &
+		"        PT9B:   A2, " & --secfnc L_GPLLC_MFGOUT2 
+		"        PT9C:   E6, " &
+		"        PT9A:   B1, " & --secfnc L_GPLLT_MFGOUT2 
+		"         GND: ( A22, " & 
+		"              AB22, " & 
+		"               F21, " & 
+		"               K21, " & 
+		"               N21, " & 
+		"               A20, " & 
+		"               V21, " & 
+		"               E18, " & 
+		"               L18, " & 
+		"               B16, " & 
+		"               Y16, " & 
+		"               H15, " & 
+		"               R15, " & 
+		"               J14, " & 
+		"               K14, " & 
+		"               L14, " & 
+		"               M14, " & 
+		"               N14, " & 
+		"               P14, " & 
+		"               H13, " & 
+		"               J13, " & 
+		"               L13, " & 
+		"               M13, " & 
+		"               P13, " & 
+		"               J12, " & 
+		"               P12, " & 
+		"               W12, " & 
+		"               C11, " & 
+		"               J11, " & 
+		"               P11, " & 
+		"               H10, " & 
+		"               J10, " & 
+		"               L10, " & 
+		"               M10, " & 
+		"               P10, " & 
+		"                J9, " & 
+		"                K9, " & 
+		"                L9, " & 
+		"                M9, " & 
+		"                N9, " & 
+		"                P9, " & 
+		"                H8, " & 
+		"                R8, " & 
+		"                B7, " & 
+		"                Y7, " & 
+		"                E5, " & 
+		"                M4, " & 
+		"                C2, " & 
+		"                F2, " & 
+		"                L2, " & 
+		"                V2, " & 
+		"                A1, " & 
+		"               AB1), " & 
+		"         VCC: ( K13, " & 
+		"               N13, " & 
+		"               K12, " & 
+		"               L12, " & 
+		"               M12, " & 
+		"               N12, " & 
+		"               K11, " & 
+		"               L11, " & 
+		"               M11, " & 
+		"               N11, " & 
+		"               K10, " & 
+		"               N10), " & 
+		"      VCCIO0: ( C16, " & 
+		"               H14, " & 
+		"               G13, " & 
+		"               C12, " & 
+		"               B3, " & 
+		"               H12, " & 
+		"               H11, " & 
+		"               G10, " & 
+		"                H9, " & 
+		"                C7), " & 
+		"      VCCIO1: ( F20, " & 
+		"               V20, " & 
+		"               M18, " & 
+		"               J15, " & 
+		"               K15, " & 
+		"               L15, " & 
+		"               M15, " & 
+		"               N15, " & 
+		"               P15), " & 
+		"      VCCIO2: ( W16, " & 
+		"               R14, " & 
+		"               R13, " & 
+		"               R12, " & 
+		"               R11, " & 
+		"               W11, " & 
+		"               R10, " & 
+		"                R9, " & 
+		"                W7), " & 
+		"      VCCIO3: (  N8, " & 
+		"                P8, " & 
+		"                V3), " & 
+		"      VCCIO4: (  L8, " & 
+		"                M8, " & 
+		"                M3), " & 
+		"      VCCIO5: (  J8, " & 
+		"                K8, " & 
+		"                F3)";
+
+-- End of pin mapping
+
+-- Grouped port mapping and definition
+--	attribute PORT_GROUPING of LFMXO4_110HC_CABGA484 : entity is
+--		"DIFFERENTIAL_CURRENT ( " &
+--		"(PB10A, PB10B)," &
+--		"(PB10C, PB10D)," &
+--		"(PB11A, PB11B)," &
+--		"(PB11C, PB11D)," &
+--		"(PB13A, PB13B)," &
+--		"(PB13C, PB13D)," &
+--		"(PB16A, PB16B)," &
+--		"(PB16C, PB16D)," &
+--		"(PB18A, PB18B)," &
+--		"(PB18C, PB18D)," &
+--		"(PB19A, PB19B)," &
+--		"(PB19C, PB19D)," &
+--		"(PB21A, PB21B)," &
+--		"(PB21C, PB21D)," &
+--		"(PB22A, PB22B)," &
+--		"(PB22C, PB22D)," &
+--		"(PB24A, PB24B)," &
+--		"(PB24C, PB24D)," &
+--		"(PB27A, PB27B)," &
+--		"(PB27C, PB27D)," &
+--		"(PB29A, PB29B)," &
+--		"(PB29C, PB29D)," &
+--		"(PB30A, PB30B)," &
+--		"(PB30C, PB30D)," &
+--		"(PB32A, PB32B)," &
+--		"(PB32C, PB32D)," &
+--		"(PB33A, PB33B)," &
+--		"(PB33C, PB33D)," &
+--		"(PB35A, PB35B)," &
+--		"(PB35C, PB35D)," &
+--		"(PB38A, PB38B)," &
+--		"(PB38C, PB38D)," &
+--		"(PB40A, PB40B)," &
+--		"(PB40C, PB40D)," &
+--		"(PB41A, PB41B)," &
+--		"(PB41C, PB41D)," &
+--		"(PB43A, PB43B)," &
+--		"(PB43C, PB43D)," &
+--		"(PB44A, PB44B)," &
+--		"(PB44C, PB44D)," &
+--		"(PB46A, PB46B)," &
+--		"(PB46C, PB46D)," &
+--		"(PB5A, PB5B)," &
+--		"(PB5C, PB5D)," &
+--		"(PB7A, PB7B)," &
+--		"(PB7C, PB7D)," &
+--		"(PB8A, PB8B)," &
+--		"(PB8C, PB8D)," &
+--		"(PL10A, PL10B)," &
+--		"(PL10C, PL10D)," &
+--		"(PL11A, PL11B)," &
+--		"(PL11C, PL11D)," &
+--		"(PL12A, PL12B)," &
+--		"(PL12C, PL12D)," &
+--		"(PL13A, PL13B)," &
+--		"(PL13C, PL13D)," &
+--		"(PL14A, PL14B)," &
+--		"(PL14C, PL14D)," &
+--		"(PL16A, PL16B)," &
+--		"(PL16C, PL16D)," &
+--		"(PL17A, PL17B)," &
+--		"(PL17C, PL17D)," &
+--		"(PL18A, PL18B)," &
+--		"(PL18C, PL18D)," &
+--		"(PL19A, PL19B)," &
+--		"(PL19C, PL19D)," &
+--		"(PL20A, PL20B)," &
+--		"(PL20C, PL20D)," &
+--		"(PL21A, PL21B)," &
+--		"(PL21C, PL21D)," &
+--		"(PL24A, PL24B)," &
+--		"(PL24C, PL24D)," &
+--		"(PL25A, PL25B)," &
+--		"(PL25C, PL25D)," &
+--		"(PL26A, PL26B)," &
+--		"(PL26C, PL26D)," &
+--		"(PL27A, PL27B)," &
+--		"(PL27C, PL27D)," &
+--		"(PL28A, PL28B)," &
+--		"(PL28C, PL28D)," &
+--		"(PL29A, PL29B)," &
+--		"(PL29C, PL29D)," &
+--		"(PL2A, PL2B)," &
+--		"(PL2C, PL2D)," &
+--		"(PL30A, PL30B)," &
+--		"(PL30C, PL30D)," &
+--		"(PL3A, PL3B)," &
+--		"(PL3C, PL3D)," &
+--		"(PL4A, PL4B)," &
+--		"(PL4C, PL4D)," &
+--		"(PL5A, PL5B)," &
+--		"(PL5C, PL5D)," &
+--		"(PL6A, PL6B)," &
+--		"(PL6C, PL6D)," &
+--		"(PL7A, PL7B)," &
+--		"(PL7C, PL7D)," &
+--		"(PR10A, PR10B)," &
+--		"(PR10C, PR10D)," &
+--		"(PR11A, PR11B)," &
+--		"(PR11C, PR11D)," &
+--		"(PR12A, PR12B)," &
+--		"(PR12C, PR12D)," &
+--		"(PR13A, PR13B)," &
+--		"(PR13C, PR13D)," &
+--		"(PR14A, PR14B)," &
+--		"(PR14C, PR14D)," &
+--		"(PR16A, PR16B)," &
+--		"(PR16C, PR16D)," &
+--		"(PR17A, PR17B)," &
+--		"(PR17C, PR17D)," &
+--		"(PR18A, PR18B)," &
+--		"(PR18C, PR18D)," &
+--		"(PR19A, PR19B)," &
+--		"(PR19C, PR19D)," &
+--		"(PR20A, PR20B)," &
+--		"(PR20C, PR20D)," &
+--		"(PR21A, PR21B)," &
+--		"(PR21C, PR21D)," &
+--		"(PR24A, PR24B)," &
+--		"(PR24C, PR24D)," &
+--		"(PR25A, PR25B)," &
+--		"(PR25C, PR25D)," &
+--		"(PR26A, PR26B)," &
+--		"(PR26C, PR26D)," &
+--		"(PR27A, PR27B)," &
+--		"(PR27C, PR27D)," &
+--		"(PR28A, PR28B)," &
+--		"(PR28C, PR28D)," &
+--		"(PR29A, PR29B)," &
+--		"(PR29C, PR29D)," &
+--		"(PR2A, PR2B)," &
+--		"(PR2C, PR2D)," &
+--		"(PR30A, PR30B)," &
+--		"(PR30C, PR30D)," &
+--		"(PR3A, PR3B)," &
+--		"(PR3C, PR3D)," &
+--		"(PR4A, PR4B)," &
+--		"(PR4C, PR4D)," &
+--		"(PR5A, PR5B)," &
+--		"(PR5C, PR5D)," &
+--		"(PR6A, PR6B)," &
+--		"(PR6C, PR6D)," &
+--		"(PR7A, PR7B)," &
+--		"(PR7C, PR7D)," &
+--		"(PT10A, PT10B)," &
+--		"(PT10C, PT10D)," &
+--		"(PT11C, PT11D)," &
+--		"(PT12A, PT12B)," &
+--		"(PT12C, PT12D)," &
+--		"(PT13A, PT13B)," &
+--		"(PT13C, PT13D)," &
+--		"(PT14A, PT14B)," &
+--		"(PT14C, PT14D)," &
+--		"(PT15A, PT15B)," &
+--		"(PT15C, TDI)," &
+--		"(PT20A, PT20B)," &
+--		"(PT20C, PT20D)," &
+--		"(PT21A, PT21B)," &
+--		"(PT21C, PT21D)," &
+--		"(PT22A, PT22B)," &
+--		"(PT22C, TMS)," &
+--		"(PT23A, PT23B)," &
+--		"(PT23C, PT23D)," &
+--		"(PT24A, PT24B)," &
+--		"(PT24C, PT24D)," &
+--		"(PT27A, PT27B)," &
+--		"(PT27C, PT27D)," &
+--		"(PT28A, PT28B)," &
+--		"(PT28C, PT28D)," &
+--		"(PT29A, PT29B)," &
+--		"(PT29C, PT29D)," &
+--		"(PT30A, PT30B)," &
+--		"(PT30C, PT30D)," &
+--		"(PT31A, PT31B)," &
+--		"(PT31C, PT31D)," &
+--		"(PT38A, PT38B)," &
+--		"(PT38C, PT38D)," &
+--		"(PT39A, PT39B)," &
+--		"(PT39C, PT39D)," &
+--		"(PT40A, PT40B)," &
+--		"(PT40C, PT40D)," &
+--		"(PT41A, PT41B)," &
+--		"(PT41C, PT41D)," &
+--		"(PT42A, PT42B)," &
+--		"(PT42C, PT42D)," &
+--		"(PT43C, PT43D)," &
+--		"(PT44A, PT44B)," &
+--		"(PT44C, PT44D)," &
+--		"(PT9A, PT9B)," &
+--		"(PT9C, PT9D)," &
+-- End of grouped port mapping
+
+-- TAP definition and characteristics
+	attribute TAP_SCAN_IN   of TDI : signal is true;
+	attribute TAP_SCAN_MODE of TMS : signal is true;
+	attribute TAP_SCAN_OUT  of TDO : signal is true;
+	attribute TAP_SCAN_CLOCK of TCK : signal is (25.0e6, BOTH);
+
+-- Instruction register description
+	attribute INSTRUCTION_LENGTH of LFMXO4_110HC_CABGA484 : entity is 8;
+	attribute INSTRUCTION_OPCODE of LFMXO4_110HC_CABGA484 : entity is
+		"              IDCODE		(11100000)," &
+		"          ISC_ENABLE		(11000110)," &
+		"    ISC_PROGRAM_DONE		(01011110)," &
+		" LSC_PROGRAM_SECPLUS		(11001111)," &
+		"ISC_PROGRAM_USERCODE		(11000010)," &
+		"ISC_PROGRAM_SECURITY		(11001110)," &
+		"         ISC_PROGRAM		(01100111)," &
+		"        LSC_ENABLE_X		(01110100)," &
+		"              BYPASS		(11111111)," &
+		"      ISC_DATA_SHIFT		(00001010)," &
+		"       ISC_DISCHARGE		(00010100)," &
+		"            USERCODE		(11000000)," &
+		"      ISC_ERASE_DONE		(00100100)," &
+		"               CLAMP		(01111000)," &
+		"   ISC_ADDRESS_SHIFT		(01000010)," &
+		"             PRELOAD		(00011100)," &
+		"            ISC_READ		(10000000)," &
+		"         ISC_DISABLE		(00100110)," &
+		"           ISC_ERASE		(00001110)," &
+		"            ISC_NOOP		(00110000)," &
+		"              SAMPLE		(00011100)," &
+		"               HIGHZ		(00011000)," &
+		"              EXTEST		(00010101)," &
+		"PRIVATE	(00000010, 00111010, 00110010, 10111010, " &
+			"11011100, 11110001, 00101100, 11010000, " &
+			"11110110, 11110100, 10010110, 10110010, " &
+			"01000110, 11011000, 10111000, 10011101, " &
+			"10100010, 11111010, 01110010, 10001111, " &
+			"01110000, 11110111, 00101110, 11010110, " &
+			"00111011, 00010110, 11110011, 10011100, " &
+			"11101000, 01101010, 00111110, 01111101, " &
+			"10010000, 11010001, 11010111, 00101101, " &
+			"11011101, 11001010, 00111000, 01100000, " &
+			"11110010, 11111000, 10000010, 00111001, " &
+			"00100010, 11011110, 00111100, 11010100, " &
+			"11110000, 10011111, 00010001, 11010101, " &
+			"01101001, 01110011, 11100111, 10100100, " &
+			"11011111, 00011001, 11011010, 00110011, " &
+			"11111001, 10110100, 10110000, 01111010, " &
+			"10110110, 11001011, 01111001, 11100100, " &
+			"00100000, 10111100, 11001001, 10011110, " &
+			"11111011, 11010011, 01000111)";
+
+  attribute INSTRUCTION_CAPTURE of LFMXO4_110HC_CABGA484 : entity is 
+                                  "XXXXXX01";
+  attribute INSTRUCTION_PRIVATE of LFMXO4_110HC_CABGA484 : entity is 
+                                  "PRIVATE";
+
+--IDCODE and USERCODE register definition
+	attribute IDCODE_REGISTER of LFMXO4_110HC_CABGA484 : entity is
+		"0111" &	--Version number
+		"0001001010111110" &	--Device specific number
+		"000001000011";	--Company code
+
+	attribute USERCODE_REGISTER of LFMXO4_110HC_CABGA484 : entity is
+		"11111111111111111111111111111111";
+
+	attribute REGISTER_ACCESS of LFMXO4_110HC_CABGA484 : entity is
+		"ISC_ADDRESS[888]		(ISC_ADDRESS_SHIFT), " &
+		"ISC_SECTOR[8]		(ISC_ERASE), " &
+		"ISC_DEFAULT[1]		(ISC_DISABLE, " &
+		"			 ISC_NOOP, " &
+		"			 ISC_DISCHARGE, " &
+		"			 ISC_PROGRAM_DONE, " &
+		"			 ISC_ERASE_DONE, " &
+		"			 ISC_PROGRAM_SECURITY, " &
+		"			 LSC_PROGRAM_SECPLUS), " &
+		"BYPASS		(CLAMP, " &
+		"			 HIGHZ, " &
+		"			 BYPASS), " &
+		"ISC_DATA[2376]		(ISC_DATA_SHIFT), " &
+		"ISC_CONFIG[8]		(ISC_ENABLE, " &
+		"			 LSC_ENABLE_X), " &
+		"ISC_PDATA[2376]		(ISC_PROGRAM, " &
+		"			 ISC_READ), " &
+		"BOUNDARY		(EXTEST, " &
+		"			 PRELOAD, " &
+		"			 SAMPLE), " &
+		"DEVICE_ID		(IDCODE, " &
+		"			 USERCODE, " &
+		"			 ISC_PROGRAM_USERCODE)"; 
+
+-- *****************************************************************
+-- Boundary Scan Register Description, Cell 0 is the closest to TDO 
+-- *****************************************************************
+	attribute BOUNDARY_LENGTH of LFMXO4_110HC_CABGA484 : entity is 760;
+	attribute BOUNDARY_REGISTER of LFMXO4_110HC_CABGA484 : entity is
+
+		"759 (BC_7, PT9A, bidir, X, 758, 1, Z), " &
+		"758 (BC_2, *, control, 1), " &
+		"757 (BC_7, PT9B, bidir, X, 756, 1, Z), " &
+		"756 (BC_2, *, control, 1), " &
+		"755 (BC_7, PT9C, bidir, X, 754, 1, Z), " &
+		"754 (BC_2, *, control, 1), " &
+		"753 (BC_7, PT9D, bidir, X, 752, 1, Z), " &
+		"752 (BC_2, *, control, 1), " &
+		"751 (BC_7, PT10A, bidir, X, 750, 1, Z), " &
+		"750 (BC_2, *, control, 1), " &
+		"749 (BC_7, PT10B, bidir, X, 748, 1, Z), " &
+		"748 (BC_2, *, control, 1), " &
+		"747 (BC_7, PT10C, bidir, X, 746, 1, Z), " &
+		"746 (BC_2, *, control, 1), " &
+		"745 (BC_7, PT10D, bidir, X, 744, 1, Z), " &
+		"744 (BC_2, *, control, 1), " &
+		"743 (BC_4, *, internal, 1), " &
+		"742 (BC_4, *, internal, 1), " &
+		"741 (BC_7, PT11B, bidir, X, 740, 1, Z), " &
+		"740 (BC_2, *, control, 1), " &
+		"739 (BC_7, PT11C, bidir, X, 738, 1, Z), " &
+		"738 (BC_2, *, control, 1), " &
+		"737 (BC_7, PT11D, bidir, X, 736, 1, Z), " &
+		"736 (BC_2, *, control, 1), " &
+		"735 (BC_7, PT12C, bidir, X, 734, 1, Z), " &
+		"734 (BC_2, *, control, 1), " &
+		"733 (BC_7, PT12D, bidir, X, 732, 1, Z), " &
+		"732 (BC_2, *, control, 1), " &
+		"731 (BC_7, PT12A, bidir, X, 730, 1, Z), " &
+		"730 (BC_2, *, control, 1), " &
+		"729 (BC_7, PT12B, bidir, X, 728, 1, Z), " &
+		"728 (BC_2, *, control, 1), " &
+		"727 (BC_7, PT13A, bidir, X, 726, 1, Z), " &
+		"726 (BC_2, *, control, 1), " &
+		"725 (BC_7, PT13B, bidir, X, 724, 1, Z), " &
+		"724 (BC_2, *, control, 1), " &
+		"723 (BC_7, PT13C, bidir, X, 722, 1, Z), " &
+		"722 (BC_2, *, control, 1), " &
+		"721 (BC_7, PT13D, bidir, X, 720, 1, Z), " &
+		"720 (BC_2, *, control, 1), " &
+		"719 (BC_7, PT14A, bidir, X, 718, 1, Z), " &
+		"718 (BC_2, *, control, 1), " &
+		"717 (BC_7, PT14B, bidir, X, 716, 1, Z), " &
+		"716 (BC_2, *, control, 1), " &
+		"715 (BC_7, PT14C, bidir, X, 714, 1, Z), " &
+		"714 (BC_2, *, control, 1), " &
+		"713 (BC_7, PT14D, bidir, X, 712, 1, Z), " &
+		"712 (BC_2, *, control, 1), " &
+		"711 (BC_7, PT15A, bidir, X, 710, 1, Z), " &
+		"710 (BC_2, *, control, 1), " &
+		"709 (BC_7, PT15B, bidir, X, 708, 1, Z), " &
+		"708 (BC_2, *, control, 1), " &
+		"707 (BC_7, PT20A, bidir, X, 706, 1, Z), " &
+		"706 (BC_2, *, control, 1), " &
+		"705 (BC_7, PT20B, bidir, X, 704, 1, Z), " &
+		"704 (BC_2, *, control, 1), " &
+		"703 (BC_7, PT20C, bidir, X, 702, 1, Z), " &
+		"702 (BC_2, *, control, 1), " &
+		"701 (BC_7, PT20D, bidir, X, 700, 1, Z), " &
+		"700 (BC_2, *, control, 1), " &
+		"699 (BC_7, PT21C, bidir, X, 698, 1, Z), " &
+		"698 (BC_2, *, control, 1), " &
+		"697 (BC_7, PT21D, bidir, X, 696, 1, Z), " &
+		"696 (BC_2, *, control, 1), " &
+		"695 (BC_7, PT21A, bidir, X, 694, 1, Z), " &
+		"694 (BC_2, *, control, 1), " &
+		"693 (BC_7, PT21B, bidir, X, 692, 1, Z), " &
+		"692 (BC_2, *, control, 1), " &
+		"691 (BC_7, PT22A, bidir, X, 690, 1, Z), " &
+		"690 (BC_2, *, control, 1), " &
+		"689 (BC_7, PT22B, bidir, X, 688, 1, Z), " &
+		"688 (BC_2, *, control, 1), " &
+		"687 (BC_7, PT23A, bidir, X, 686, 1, Z), " &
+		"686 (BC_2, *, control, 1), " &
+		"685 (BC_7, PT23B, bidir, X, 684, 1, Z), " &
+		"684 (BC_2, *, control, 1), " &
+		"683 (BC_7, PT23C, bidir, X, 682, 1, Z), " &
+		"682 (BC_2, *, control, 1), " &
+		"681 (BC_7, PT23D, bidir, X, 680, 1, Z), " &
+		"680 (BC_2, *, control, 1), " &
+		"679 (BC_7, PT24C, bidir, X, 678, 1, Z), " &
+		"678 (BC_2, *, control, 1), " &
+		"677 (BC_7, PT24D, bidir, X, 676, 1, Z), " &
+		"676 (BC_2, *, control, 1), " &
+		"675 (BC_7, PT24A, bidir, X, 674, 1, Z), " &
+		"674 (BC_2, *, control, 1), " &
+		"673 (BC_7, PT24B, bidir, X, 672, 1, Z), " &
+		"672 (BC_2, *, control, 1), " &
+		"671 (BC_7, PT27C, bidir, X, 670, 1, Z), " &
+		"670 (BC_2, *, control, 1), " &
+		"669 (BC_7, PT27D, bidir, X, 668, 1, Z), " &
+		"668 (BC_2, *, control, 1), " &
+		"667 (BC_7, PT27A, bidir, X, 666, 1, Z), " &
+		"666 (BC_2, *, control, 1), " &
+		"665 (BC_7, PT27B, bidir, X, 664, 1, Z), " &
+		"664 (BC_2, *, control, 1), " &
+		"663 (BC_7, PT28A, bidir, X, 662, 1, Z), " &
+		"662 (BC_2, *, control, 1), " &
+		"661 (BC_7, PT28B, bidir, X, 660, 1, Z), " &
+		"660 (BC_2, *, control, 1), " &
+		"659 (BC_7, PT28C, bidir, X, 658, 1, Z), " &
+		"658 (BC_2, *, control, 1), " &
+		"657 (BC_7, PT28D, bidir, X, 656, 1, Z), " &
+		"656 (BC_2, *, control, 1), " &
+		"655 (BC_7, PT29C, bidir, X, 654, 1, Z), " &
+		"654 (BC_2, *, control, 1), " &
+		"653 (BC_7, PT29D, bidir, X, 652, 1, Z), " &
+		"652 (BC_2, *, control, 1), " &
+		"651 (BC_7, PT29A, bidir, X, 650, 1, Z), " &
+		"650 (BC_2, *, control, 1), " &
+		"649 (BC_7, PT29B, bidir, X, 648, 1, Z), " &
+		"648 (BC_2, *, control, 1), " &
+		"647 (BC_7, PT30A, bidir, X, 646, 1, Z), " &
+		"646 (BC_2, *, control, 1), " &
+		"645 (BC_7, PT30B, bidir, X, 644, 1, Z), " &
+		"644 (BC_2, *, control, 1), " &
+		"643 (BC_7, PT30C, bidir, X, 642, 1, Z), " &
+		"642 (BC_2, *, control, 1), " &
+		"641 (BC_7, PT30D, bidir, X, 640, 1, Z), " &
+		"640 (BC_2, *, control, 1), " &
+		"639 (BC_7, PT31C, bidir, X, 638, 1, Z), " &
+		"638 (BC_2, *, control, 1), " &
+		"637 (BC_7, PT31D, bidir, X, 636, 1, Z), " &
+		"636 (BC_2, *, control, 1), " &
+		"635 (BC_7, PT31A, bidir, X, 634, 1, Z), " &
+		"634 (BC_2, *, control, 1), " &
+		"633 (BC_7, PT31B, bidir, X, 632, 1, Z), " &
+		"632 (BC_2, *, control, 1), " &
+		"631 (BC_7, PT38A, bidir, X, 630, 1, Z), " &
+		"630 (BC_2, *, control, 1), " &
+		"629 (BC_7, PT38B, bidir, X, 628, 1, Z), " &
+		"628 (BC_2, *, control, 1), " &
+		"627 (BC_7, PT38C, bidir, X, 626, 1, Z), " &
+		"626 (BC_2, *, control, 1), " &
+		"625 (BC_7, PT38D, bidir, X, 624, 1, Z), " &
+		"624 (BC_2, *, control, 1), " &
+		"623 (BC_7, PT39C, bidir, X, 622, 1, Z), " &
+		"622 (BC_2, *, control, 1), " &
+		"621 (BC_7, PT39D, bidir, X, 620, 1, Z), " &
+		"620 (BC_2, *, control, 1), " &
+		"619 (BC_7, PT39A, bidir, X, 618, 1, Z), " &
+		"618 (BC_2, *, control, 1), " &
+		"617 (BC_7, PT39B, bidir, X, 616, 1, Z), " &
+		"616 (BC_2, *, control, 1), " &
+		"615 (BC_7, PT40A, bidir, X, 614, 1, Z), " &
+		"614 (BC_2, *, control, 1), " &
+		"613 (BC_7, PT40B, bidir, X, 612, 1, Z), " &
+		"612 (BC_2, *, control, 1), " &
+		"611 (BC_7, PT40C, bidir, X, 610, 1, Z), " &
+		"610 (BC_2, *, control, 1), " &
+		"609 (BC_7, PT40D, bidir, X, 608, 1, Z), " &
+		"608 (BC_2, *, control, 1), " &
+		"607 (BC_7, PT41A, bidir, X, 606, 1, Z), " &
+		"606 (BC_2, *, control, 1), " &
+		"605 (BC_7, PT41B, bidir, X, 604, 1, Z), " &
+		"604 (BC_2, *, control, 1), " &
+		"603 (BC_7, PT41C, bidir, X, 602, 1, Z), " &
+		"602 (BC_2, *, control, 1), " &
+		"601 (BC_7, PT41D, bidir, X, 600, 1, Z), " &
+		"600 (BC_2, *, control, 1), " &
+		"599 (BC_7, PT42C, bidir, X, 598, 1, Z), " &
+		"598 (BC_2, *, control, 1), " &
+		"597 (BC_7, PT42D, bidir, X, 596, 1, Z), " &
+		"596 (BC_2, *, control, 1), " &
+		"595 (BC_7, PT42A, bidir, X, 594, 1, Z), " &
+		"594 (BC_2, *, control, 1), " &
+		"593 (BC_7, PT42B, bidir, X, 592, 1, Z), " &
+		"592 (BC_2, *, control, 1), " &
+		"591 (BC_4, *, internal, 1), " &
+		"590 (BC_4, *, internal, 1), " &
+		"589 (BC_7, PT43B, bidir, X, 588, 1, Z), " &
+		"588 (BC_2, *, control, 1), " &
+		"587 (BC_7, PT43C, bidir, X, 586, 1, Z), " &
+		"586 (BC_2, *, control, 1), " &
+		"585 (BC_7, PT43D, bidir, X, 584, 1, Z), " &
+		"584 (BC_2, *, control, 1), " &
+		"583 (BC_7, PT44C, bidir, X, 582, 1, Z), " &
+		"582 (BC_2, *, control, 1), " &
+		"581 (BC_7, PT44D, bidir, X, 580, 1, Z), " &
+		"580 (BC_2, *, control, 1), " &
+		"579 (BC_7, PT44A, bidir, X, 578, 1, Z), " &
+		"578 (BC_2, *, control, 1), " &
+		"577 (BC_7, PT44B, bidir, X, 576, 1, Z), " &
+		"576 (BC_2, *, control, 1), " &
+		"575 (BC_7, PR2A, bidir, X, 574, 1, Z), " &
+		"574 (BC_2, *, control, 1), " &
+		"573 (BC_7, PR2B, bidir, X, 572, 1, Z), " &
+		"572 (BC_2, *, control, 1), " &
+		"571 (BC_7, PR2C, bidir, X, 570, 1, Z), " &
+		"570 (BC_2, *, control, 1), " &
+		"569 (BC_7, PR2D, bidir, X, 568, 1, Z), " &
+		"568 (BC_2, *, control, 1), " &
+		"567 (BC_7, PR3A, bidir, X, 566, 1, Z), " &
+		"566 (BC_2, *, control, 1), " &
+		"565 (BC_7, PR3B, bidir, X, 564, 1, Z), " &
+		"564 (BC_2, *, control, 1), " &
+		"563 (BC_7, PR3C, bidir, X, 562, 1, Z), " &
+		"562 (BC_2, *, control, 1), " &
+		"561 (BC_7, PR3D, bidir, X, 560, 1, Z), " &
+		"560 (BC_2, *, control, 1), " &
+		"559 (BC_7, PR4A, bidir, X, 558, 1, Z), " &
+		"558 (BC_2, *, control, 1), " &
+		"557 (BC_7, PR4B, bidir, X, 556, 1, Z), " &
+		"556 (BC_2, *, control, 1), " &
+		"555 (BC_7, PR4C, bidir, X, 554, 1, Z), " &
+		"554 (BC_2, *, control, 1), " &
+		"553 (BC_7, PR4D, bidir, X, 552, 1, Z), " &
+		"552 (BC_2, *, control, 1), " &
+		"551 (BC_7, PR5A, bidir, X, 550, 1, Z), " &
+		"550 (BC_2, *, control, 1), " &
+		"549 (BC_7, PR5B, bidir, X, 548, 1, Z), " &
+		"548 (BC_2, *, control, 1), " &
+		"547 (BC_7, PR5C, bidir, X, 546, 1, Z), " &
+		"546 (BC_2, *, control, 1), " &
+		"545 (BC_7, PR5D, bidir, X, 544, 1, Z), " &
+		"544 (BC_2, *, control, 1), " &
+		"543 (BC_7, PR6A, bidir, X, 542, 1, Z), " &
+		"542 (BC_2, *, control, 1), " &
+		"541 (BC_7, PR6B, bidir, X, 540, 1, Z), " &
+		"540 (BC_2, *, control, 1), " &
+		"539 (BC_7, PR6C, bidir, X, 538, 1, Z), " &
+		"538 (BC_2, *, control, 1), " &
+		"537 (BC_7, PR6D, bidir, X, 536, 1, Z), " &
+		"536 (BC_2, *, control, 1), " &
+		"535 (BC_7, PR7A, bidir, X, 534, 1, Z), " &
+		"534 (BC_2, *, control, 1), " &
+		"533 (BC_7, PR7B, bidir, X, 532, 1, Z), " &
+		"532 (BC_2, *, control, 1), " &
+		"531 (BC_7, PR7C, bidir, X, 530, 1, Z), " &
+		"530 (BC_2, *, control, 1), " &
+		"529 (BC_7, PR7D, bidir, X, 528, 1, Z), " &
+		"528 (BC_2, *, control, 1), " &
+		"527 (BC_7, PR10A, bidir, X, 526, 1, Z), " &
+		"526 (BC_2, *, control, 1), " &
+		"525 (BC_7, PR10B, bidir, X, 524, 1, Z), " &
+		"524 (BC_2, *, control, 1), " &
+		"523 (BC_7, PR10C, bidir, X, 522, 1, Z), " &
+		"522 (BC_2, *, control, 1), " &
+		"521 (BC_7, PR10D, bidir, X, 520, 1, Z), " &
+		"520 (BC_2, *, control, 1), " &
+		"519 (BC_7, PR11A, bidir, X, 518, 1, Z), " &
+		"518 (BC_2, *, control, 1), " &
+		"517 (BC_7, PR11B, bidir, X, 516, 1, Z), " &
+		"516 (BC_2, *, control, 1), " &
+		"515 (BC_7, PR11C, bidir, X, 514, 1, Z), " &
+		"514 (BC_2, *, control, 1), " &
+		"513 (BC_7, PR11D, bidir, X, 512, 1, Z), " &
+		"512 (BC_2, *, control, 1), " &
+		"511 (BC_7, PR12A, bidir, X, 510, 1, Z), " &
+		"510 (BC_2, *, control, 1), " &
+		"509 (BC_7, PR12B, bidir, X, 508, 1, Z), " &
+		"508 (BC_2, *, control, 1), " &
+		"507 (BC_7, PR12C, bidir, X, 506, 1, Z), " &
+		"506 (BC_2, *, control, 1), " &
+		"505 (BC_7, PR12D, bidir, X, 504, 1, Z), " &
+		"504 (BC_2, *, control, 1), " &
+		"503 (BC_7, PR13A, bidir, X, 502, 1, Z), " &
+		"502 (BC_2, *, control, 1), " &
+		"501 (BC_7, PR13B, bidir, X, 500, 1, Z), " &
+		"500 (BC_2, *, control, 1), " &
+		"499 (BC_7, PR13C, bidir, X, 498, 1, Z), " &
+		"498 (BC_2, *, control, 1), " &
+		"497 (BC_7, PR13D, bidir, X, 496, 1, Z), " &
+		"496 (BC_2, *, control, 1), " &
+		"495 (BC_7, PR14A, bidir, X, 494, 1, Z), " &
+		"494 (BC_2, *, control, 1), " &
+		"493 (BC_7, PR14B, bidir, X, 492, 1, Z), " &
+		"492 (BC_2, *, control, 1), " &
+		"491 (BC_7, PR14C, bidir, X, 490, 1, Z), " &
+		"490 (BC_2, *, control, 1), " &
+		"489 (BC_7, PR14D, bidir, X, 488, 1, Z), " &
+		"488 (BC_2, *, control, 1), " &
+		"487 (BC_7, PR16A, bidir, X, 486, 1, Z), " &
+		"486 (BC_2, *, control, 1), " &
+		"485 (BC_7, PR16B, bidir, X, 484, 1, Z), " &
+		"484 (BC_2, *, control, 1), " &
+		"483 (BC_7, PR16C, bidir, X, 482, 1, Z), " &
+		"482 (BC_2, *, control, 1), " &
+		"481 (BC_7, PR16D, bidir, X, 480, 1, Z), " &
+		"480 (BC_2, *, control, 1), " &
+		"479 (BC_7, PR17A, bidir, X, 478, 1, Z), " &
+		"478 (BC_2, *, control, 1), " &
+		"477 (BC_7, PR17B, bidir, X, 476, 1, Z), " &
+		"476 (BC_2, *, control, 1), " &
+		"475 (BC_7, PR17C, bidir, X, 474, 1, Z), " &
+		"474 (BC_2, *, control, 1), " &
+		"473 (BC_7, PR17D, bidir, X, 472, 1, Z), " &
+		"472 (BC_2, *, control, 1), " &
+		"471 (BC_7, PR18A, bidir, X, 470, 1, Z), " &
+		"470 (BC_2, *, control, 1), " &
+		"469 (BC_7, PR18B, bidir, X, 468, 1, Z), " &
+		"468 (BC_2, *, control, 1), " &
+		"467 (BC_7, PR18C, bidir, X, 466, 1, Z), " &
+		"466 (BC_2, *, control, 1), " &
+		"465 (BC_7, PR18D, bidir, X, 464, 1, Z), " &
+		"464 (BC_2, *, control, 1), " &
+		"463 (BC_7, PR19A, bidir, X, 462, 1, Z), " &
+		"462 (BC_2, *, control, 1), " &
+		"461 (BC_7, PR19B, bidir, X, 460, 1, Z), " &
+		"460 (BC_2, *, control, 1), " &
+		"459 (BC_7, PR19C, bidir, X, 458, 1, Z), " &
+		"458 (BC_2, *, control, 1), " &
+		"457 (BC_7, PR19D, bidir, X, 456, 1, Z), " &
+		"456 (BC_2, *, control, 1), " &
+		"455 (BC_7, PR20A, bidir, X, 454, 1, Z), " &
+		"454 (BC_2, *, control, 1), " &
+		"453 (BC_7, PR20B, bidir, X, 452, 1, Z), " &
+		"452 (BC_2, *, control, 1), " &
+		"451 (BC_7, PR20C, bidir, X, 450, 1, Z), " &
+		"450 (BC_2, *, control, 1), " &
+		"449 (BC_7, PR20D, bidir, X, 448, 1, Z), " &
+		"448 (BC_2, *, control, 1), " &
+		"447 (BC_7, PR21A, bidir, X, 446, 1, Z), " &
+		"446 (BC_2, *, control, 1), " &
+		"445 (BC_7, PR21B, bidir, X, 444, 1, Z), " &
+		"444 (BC_2, *, control, 1), " &
+		"443 (BC_7, PR21C, bidir, X, 442, 1, Z), " &
+		"442 (BC_2, *, control, 1), " &
+		"441 (BC_7, PR21D, bidir, X, 440, 1, Z), " &
+		"440 (BC_2, *, control, 1), " &
+		"439 (BC_7, PR24A, bidir, X, 438, 1, Z), " &
+		"438 (BC_2, *, control, 1), " &
+		"437 (BC_7, PR24B, bidir, X, 436, 1, Z), " &
+		"436 (BC_2, *, control, 1), " &
+		"435 (BC_7, PR24C, bidir, X, 434, 1, Z), " &
+		"434 (BC_2, *, control, 1), " &
+		"433 (BC_7, PR24D, bidir, X, 432, 1, Z), " &
+		"432 (BC_2, *, control, 1), " &
+		"431 (BC_7, PR25A, bidir, X, 430, 1, Z), " &
+		"430 (BC_2, *, control, 1), " &
+		"429 (BC_7, PR25B, bidir, X, 428, 1, Z), " &
+		"428 (BC_2, *, control, 1), " &
+		"427 (BC_7, PR25C, bidir, X, 426, 1, Z), " &
+		"426 (BC_2, *, control, 1), " &
+		"425 (BC_7, PR25D, bidir, X, 424, 1, Z), " &
+		"424 (BC_2, *, control, 1), " &
+		"423 (BC_7, PR26A, bidir, X, 422, 1, Z), " &
+		"422 (BC_2, *, control, 1), " &
+		"421 (BC_7, PR26B, bidir, X, 420, 1, Z), " &
+		"420 (BC_2, *, control, 1), " &
+		"419 (BC_7, PR26C, bidir, X, 418, 1, Z), " &
+		"418 (BC_2, *, control, 1), " &
+		"417 (BC_7, PR26D, bidir, X, 416, 1, Z), " &
+		"416 (BC_2, *, control, 1), " &
+		"415 (BC_7, PR27A, bidir, X, 414, 1, Z), " &
+		"414 (BC_2, *, control, 1), " &
+		"413 (BC_7, PR27B, bidir, X, 412, 1, Z), " &
+		"412 (BC_2, *, control, 1), " &
+		"411 (BC_7, PR27C, bidir, X, 410, 1, Z), " &
+		"410 (BC_2, *, control, 1), " &
+		"409 (BC_7, PR27D, bidir, X, 408, 1, Z), " &
+		"408 (BC_2, *, control, 1), " &
+		"407 (BC_7, PR28A, bidir, X, 406, 1, Z), " &
+		"406 (BC_2, *, control, 1), " &
+		"405 (BC_7, PR28B, bidir, X, 404, 1, Z), " &
+		"404 (BC_2, *, control, 1), " &
+		"403 (BC_7, PR28C, bidir, X, 402, 1, Z), " &
+		"402 (BC_2, *, control, 1), " &
+		"401 (BC_7, PR28D, bidir, X, 400, 1, Z), " &
+		"400 (BC_2, *, control, 1), " &
+		"399 (BC_7, PR29A, bidir, X, 398, 1, Z), " &
+		"398 (BC_2, *, control, 1), " &
+		"397 (BC_7, PR29B, bidir, X, 396, 1, Z), " &
+		"396 (BC_2, *, control, 1), " &
+		"395 (BC_7, PR29C, bidir, X, 394, 1, Z), " &
+		"394 (BC_2, *, control, 1), " &
+		"393 (BC_7, PR29D, bidir, X, 392, 1, Z), " &
+		"392 (BC_2, *, control, 1), " &
+		"391 (BC_7, PR30A, bidir, X, 390, 1, Z), " &
+		"390 (BC_2, *, control, 1), " &
+		"389 (BC_7, PR30B, bidir, X, 388, 1, Z), " &
+		"388 (BC_2, *, control, 1), " &
+		"387 (BC_7, PR30C, bidir, X, 386, 1, Z), " &
+		"386 (BC_2, *, control, 1), " &
+		"385 (BC_7, PR30D, bidir, X, 384, 1, Z), " &
+		"384 (BC_2, *, control, 1), " &
+		"383 (BC_7, PB46D, bidir, X, 382, 1, Z), " &
+		"382 (BC_2, *, control, 1), " &
+		"381 (BC_7, PB46C, bidir, X, 380, 1, Z), " &
+		"380 (BC_2, *, control, 1), " &
+		"379 (BC_7, PB46B, bidir, X, 378, 1, Z), " &
+		"378 (BC_2, *, control, 1), " &
+		"377 (BC_7, PB46A, bidir, X, 376, 1, Z), " &
+		"376 (BC_2, *, control, 1), " &
+		"375 (BC_7, PB44D, bidir, X, 374, 1, Z), " &
+		"374 (BC_2, *, control, 1), " &
+		"373 (BC_7, PB44C, bidir, X, 372, 1, Z), " &
+		"372 (BC_2, *, control, 1), " &
+		"371 (BC_7, PB44B, bidir, X, 370, 1, Z), " &
+		"370 (BC_2, *, control, 1), " &
+		"369 (BC_7, PB44A, bidir, X, 368, 1, Z), " &
+		"368 (BC_2, *, control, 1), " &
+		"367 (BC_7, PB43D, bidir, X, 366, 1, Z), " &
+		"366 (BC_2, *, control, 1), " &
+		"365 (BC_7, PB43C, bidir, X, 364, 1, Z), " &
+		"364 (BC_2, *, control, 1), " &
+		"363 (BC_7, PB43B, bidir, X, 362, 1, Z), " &
+		"362 (BC_2, *, control, 1), " &
+		"361 (BC_7, PB43A, bidir, X, 360, 1, Z), " &
+		"360 (BC_2, *, control, 1), " &
+		"359 (BC_7, PB41B, bidir, X, 358, 1, Z), " &
+		"358 (BC_2, *, control, 1), " &
+		"357 (BC_7, PB41A, bidir, X, 356, 1, Z), " &
+		"356 (BC_2, *, control, 1), " &
+		"355 (BC_7, PB41D, bidir, X, 354, 1, Z), " &
+		"354 (BC_2, *, control, 1), " &
+		"353 (BC_7, PB41C, bidir, X, 352, 1, Z), " &
+		"352 (BC_2, *, control, 1), " &
+		"351 (BC_7, PB40D, bidir, X, 350, 1, Z), " &
+		"350 (BC_2, *, control, 1), " &
+		"349 (BC_7, PB40C, bidir, X, 348, 1, Z), " &
+		"348 (BC_2, *, control, 1), " &
+		"347 (BC_7, PB40B, bidir, X, 346, 1, Z), " &
+		"346 (BC_2, *, control, 1), " &
+		"345 (BC_7, PB40A, bidir, X, 344, 1, Z), " &
+		"344 (BC_2, *, control, 1), " &
+		"343 (BC_7, PB38D, bidir, X, 342, 1, Z), " &
+		"342 (BC_2, *, control, 1), " &
+		"341 (BC_7, PB38C, bidir, X, 340, 1, Z), " &
+		"340 (BC_2, *, control, 1), " &
+		"339 (BC_7, PB38B, bidir, X, 338, 1, Z), " &
+		"338 (BC_2, *, control, 1), " &
+		"337 (BC_7, PB38A, bidir, X, 336, 1, Z), " &
+		"336 (BC_2, *, control, 1), " &
+		"335 (BC_7, PB35D, bidir, X, 334, 1, Z), " &
+		"334 (BC_2, *, control, 1), " &
+		"333 (BC_7, PB35C, bidir, X, 332, 1, Z), " &
+		"332 (BC_2, *, control, 1), " &
+		"331 (BC_7, PB35B, bidir, X, 330, 1, Z), " &
+		"330 (BC_2, *, control, 1), " &
+		"329 (BC_7, PB35A, bidir, X, 328, 1, Z), " &
+		"328 (BC_2, *, control, 1), " &
+		"327 (BC_7, PB33D, bidir, X, 326, 1, Z), " &
+		"326 (BC_2, *, control, 1), " &
+		"325 (BC_7, PB33C, bidir, X, 324, 1, Z), " &
+		"324 (BC_2, *, control, 1), " &
+		"323 (BC_7, PB33B, bidir, X, 322, 1, Z), " &
+		"322 (BC_2, *, control, 1), " &
+		"321 (BC_7, PB33A, bidir, X, 320, 1, Z), " &
+		"320 (BC_2, *, control, 1), " &
+		"319 (BC_7, PB32B, bidir, X, 318, 1, Z), " &
+		"318 (BC_2, *, control, 1), " &
+		"317 (BC_7, PB32A, bidir, X, 316, 1, Z), " &
+		"316 (BC_2, *, control, 1), " &
+		"315 (BC_7, PB32D, bidir, X, 314, 1, Z), " &
+		"314 (BC_2, *, control, 1), " &
+		"313 (BC_7, PB32C, bidir, X, 312, 1, Z), " &
+		"312 (BC_2, *, control, 1), " &
+		"311 (BC_7, PB30D, bidir, X, 310, 1, Z), " &
+		"310 (BC_2, *, control, 1), " &
+		"309 (BC_7, PB30C, bidir, X, 308, 1, Z), " &
+		"308 (BC_2, *, control, 1), " &
+		"307 (BC_7, PB30B, bidir, X, 306, 1, Z), " &
+		"306 (BC_2, *, control, 1), " &
+		"305 (BC_7, PB30A, bidir, X, 304, 1, Z), " &
+		"304 (BC_2, *, control, 1), " &
+		"303 (BC_7, PB29D, bidir, X, 302, 1, Z), " &
+		"302 (BC_2, *, control, 1), " &
+		"301 (BC_7, PB29C, bidir, X, 300, 1, Z), " &
+		"300 (BC_2, *, control, 1), " &
+		"299 (BC_7, PB29B, bidir, X, 298, 1, Z), " &
+		"298 (BC_2, *, control, 1), " &
+		"297 (BC_7, PB29A, bidir, X, 296, 1, Z), " &
+		"296 (BC_2, *, control, 1), " &
+		"295 (BC_7, PB27B, bidir, X, 294, 1, Z), " &
+		"294 (BC_2, *, control, 1), " &
+		"293 (BC_7, PB27A, bidir, X, 292, 1, Z), " &
+		"292 (BC_2, *, control, 1), " &
+		"291 (BC_7, PB27D, bidir, X, 290, 1, Z), " &
+		"290 (BC_2, *, control, 1), " &
+		"289 (BC_7, PB27C, bidir, X, 288, 1, Z), " &
+		"288 (BC_2, *, control, 1), " &
+		"287 (BC_7, PB24D, bidir, X, 286, 1, Z), " &
+		"286 (BC_2, *, control, 1), " &
+		"285 (BC_7, PB24C, bidir, X, 284, 1, Z), " &
+		"284 (BC_2, *, control, 1), " &
+		"283 (BC_7, PB24B, bidir, X, 282, 1, Z), " &
+		"282 (BC_2, *, control, 1), " &
+		"281 (BC_7, PB24A, bidir, X, 280, 1, Z), " &
+		"280 (BC_2, *, control, 1), " &
+		"279 (BC_7, PB22D, bidir, X, 278, 1, Z), " &
+		"278 (BC_2, *, control, 1), " &
+		"277 (BC_7, PB22C, bidir, X, 276, 1, Z), " &
+		"276 (BC_2, *, control, 1), " &
+		"275 (BC_7, PB22B, bidir, X, 274, 1, Z), " &
+		"274 (BC_2, *, control, 1), " &
+		"273 (BC_7, PB22A, bidir, X, 272, 1, Z), " &
+		"272 (BC_2, *, control, 1), " &
+		"271 (BC_7, PB21B, bidir, X, 270, 1, Z), " &
+		"270 (BC_2, *, control, 1), " &
+		"269 (BC_7, PB21A, bidir, X, 268, 1, Z), " &
+		"268 (BC_2, *, control, 1), " &
+		"267 (BC_7, PB21D, bidir, X, 266, 1, Z), " &
+		"266 (BC_2, *, control, 1), " &
+		"265 (BC_7, PB21C, bidir, X, 264, 1, Z), " &
+		"264 (BC_2, *, control, 1), " &
+		"263 (BC_7, PB19D, bidir, X, 262, 1, Z), " &
+		"262 (BC_2, *, control, 1), " &
+		"261 (BC_7, PB19C, bidir, X, 260, 1, Z), " &
+		"260 (BC_2, *, control, 1), " &
+		"259 (BC_7, PB19B, bidir, X, 258, 1, Z), " &
+		"258 (BC_2, *, control, 1), " &
+		"257 (BC_7, PB19A, bidir, X, 256, 1, Z), " &
+		"256 (BC_2, *, control, 1), " &
+		"255 (BC_7, PB18D, bidir, X, 254, 1, Z), " &
+		"254 (BC_2, *, control, 1), " &
+		"253 (BC_7, PB18C, bidir, X, 252, 1, Z), " &
+		"252 (BC_2, *, control, 1), " &
+		"251 (BC_7, PB18B, bidir, X, 250, 1, Z), " &
+		"250 (BC_2, *, control, 1), " &
+		"249 (BC_7, PB18A, bidir, X, 248, 1, Z), " &
+		"248 (BC_2, *, control, 1), " &
+		"247 (BC_7, PB16D, bidir, X, 246, 1, Z), " &
+		"246 (BC_2, *, control, 1), " &
+		"245 (BC_7, PB16C, bidir, X, 244, 1, Z), " &
+		"244 (BC_2, *, control, 1), " &
+		"243 (BC_7, PB16B, bidir, X, 242, 1, Z), " &
+		"242 (BC_2, *, control, 1), " &
+		"241 (BC_7, PB16A, bidir, X, 240, 1, Z), " &
+		"240 (BC_2, *, control, 1), " &
+		"239 (BC_7, PB13B, bidir, X, 238, 1, Z), " &
+		"238 (BC_2, *, control, 1), " &
+		"237 (BC_7, PB13A, bidir, X, 236, 1, Z), " &
+		"236 (BC_2, *, control, 1), " &
+		"235 (BC_7, PB13D, bidir, X, 234, 1, Z), " &
+		"234 (BC_2, *, control, 1), " &
+		"233 (BC_7, PB13C, bidir, X, 232, 1, Z), " &
+		"232 (BC_2, *, control, 1), " &
+		"231 (BC_7, PB11D, bidir, X, 230, 1, Z), " &
+		"230 (BC_2, *, control, 1), " &
+		"229 (BC_7, PB11C, bidir, X, 228, 1, Z), " &
+		"228 (BC_2, *, control, 1), " &
+		"227 (BC_7, PB11B, bidir, X, 226, 1, Z), " &
+		"226 (BC_2, *, control, 1), " &
+		"225 (BC_7, PB11A, bidir, X, 224, 1, Z), " &
+		"224 (BC_2, *, control, 1), " &
+		"223 (BC_7, PB10D, bidir, X, 222, 1, Z), " &
+		"222 (BC_2, *, control, 1), " &
+		"221 (BC_7, PB10C, bidir, X, 220, 1, Z), " &
+		"220 (BC_2, *, control, 1), " &
+		"219 (BC_7, PB10B, bidir, X, 218, 1, Z), " &
+		"218 (BC_2, *, control, 1), " &
+		"217 (BC_7, PB10A, bidir, X, 216, 1, Z), " &
+		"216 (BC_2, *, control, 1), " &
+		"215 (BC_7, PB8B, bidir, X, 214, 1, Z), " &
+		"214 (BC_2, *, control, 1), " &
+		"213 (BC_7, PB8A, bidir, X, 212, 1, Z), " &
+		"212 (BC_2, *, control, 1), " &
+		"211 (BC_7, PB8D, bidir, X, 210, 1, Z), " &
+		"210 (BC_2, *, control, 1), " &
+		"209 (BC_7, PB8C, bidir, X, 208, 1, Z), " &
+		"208 (BC_2, *, control, 1), " &
+		"207 (BC_7, PB7D, bidir, X, 206, 1, Z), " &
+		"206 (BC_2, *, control, 1), " &
+		"205 (BC_7, PB7C, bidir, X, 204, 1, Z), " &
+		"204 (BC_2, *, control, 1), " &
+		"203 (BC_7, PB7B, bidir, X, 202, 1, Z), " &
+		"202 (BC_2, *, control, 1), " &
+		"201 (BC_7, PB7A, bidir, X, 200, 1, Z), " &
+		"200 (BC_2, *, control, 1), " &
+		"199 (BC_7, PB5D, bidir, X, 198, 1, Z), " &
+		"198 (BC_2, *, control, 1), " &
+		"197 (BC_7, PB5C, bidir, X, 196, 1, Z), " &
+		"196 (BC_2, *, control, 1), " &
+		"195 (BC_7, PB5B, bidir, X, 194, 1, Z), " &
+		"194 (BC_2, *, control, 1), " &
+		"193 (BC_7, PB5A, bidir, X, 192, 1, Z), " &
+		"192 (BC_2, *, control, 1), " &
+		"191 (BC_7, PL30D, bidir, X, 190, 1, Z), " &
+		"190 (BC_2, *, control, 1), " &
+		"189 (BC_7, PL30C, bidir, X, 188, 1, Z), " &
+		"188 (BC_2, *, control, 1), " &
+		"187 (BC_7, PL30B, bidir, X, 186, 1, Z), " &
+		"186 (BC_2, *, control, 1), " &
+		"185 (BC_7, PL30A, bidir, X, 184, 1, Z), " &
+		"184 (BC_2, *, control, 1), " &
+		"183 (BC_7, PL29D, bidir, X, 182, 1, Z), " &
+		"182 (BC_2, *, control, 1), " &
+		"181 (BC_7, PL29C, bidir, X, 180, 1, Z), " &
+		"180 (BC_2, *, control, 1), " &
+		"179 (BC_7, PL29B, bidir, X, 178, 1, Z), " &
+		"178 (BC_2, *, control, 1), " &
+		"177 (BC_7, PL29A, bidir, X, 176, 1, Z), " &
+		"176 (BC_2, *, control, 1), " &
+		"175 (BC_7, PL28D, bidir, X, 174, 1, Z), " &
+		"174 (BC_2, *, control, 1), " &
+		"173 (BC_7, PL28C, bidir, X, 172, 1, Z), " &
+		"172 (BC_2, *, control, 1), " &
+		"171 (BC_7, PL28B, bidir, X, 170, 1, Z), " &
+		"170 (BC_2, *, control, 1), " &
+		"169 (BC_7, PL28A, bidir, X, 168, 1, Z), " &
+		"168 (BC_2, *, control, 1), " &
+		"167 (BC_7, PL27D, bidir, X, 166, 1, Z), " &
+		"166 (BC_2, *, control, 1), " &
+		"165 (BC_7, PL27C, bidir, X, 164, 1, Z), " &
+		"164 (BC_2, *, control, 1), " &
+		"163 (BC_7, PL27B, bidir, X, 162, 1, Z), " &
+		"162 (BC_2, *, control, 1), " &
+		"161 (BC_7, PL27A, bidir, X, 160, 1, Z), " &
+		"160 (BC_2, *, control, 1), " &
+		"159 (BC_7, PL26D, bidir, X, 158, 1, Z), " &
+		"158 (BC_2, *, control, 1), " &
+		"157 (BC_7, PL26C, bidir, X, 156, 1, Z), " &
+		"156 (BC_2, *, control, 1), " &
+		"155 (BC_7, PL26B, bidir, X, 154, 1, Z), " &
+		"154 (BC_2, *, control, 1), " &
+		"153 (BC_7, PL26A, bidir, X, 152, 1, Z), " &
+		"152 (BC_2, *, control, 1), " &
+		"151 (BC_7, PL25D, bidir, X, 150, 1, Z), " &
+		"150 (BC_2, *, control, 1), " &
+		"149 (BC_7, PL25C, bidir, X, 148, 1, Z), " &
+		"148 (BC_2, *, control, 1), " &
+		"147 (BC_7, PL25B, bidir, X, 146, 1, Z), " &
+		"146 (BC_2, *, control, 1), " &
+		"145 (BC_7, PL25A, bidir, X, 144, 1, Z), " &
+		"144 (BC_2, *, control, 1), " &
+		"143 (BC_7, PL24D, bidir, X, 142, 1, Z), " &
+		"142 (BC_2, *, control, 1), " &
+		"141 (BC_7, PL24C, bidir, X, 140, 1, Z), " &
+		"140 (BC_2, *, control, 1), " &
+		"139 (BC_7, PL24B, bidir, X, 138, 1, Z), " &
+		"138 (BC_2, *, control, 1), " &
+		"137 (BC_7, PL24A, bidir, X, 136, 1, Z), " &
+		"136 (BC_2, *, control, 1), " &
+		"135 (BC_7, PL21D, bidir, X, 134, 1, Z), " &
+		"134 (BC_2, *, control, 1), " &
+		"133 (BC_7, PL21C, bidir, X, 132, 1, Z), " &
+		"132 (BC_2, *, control, 1), " &
+		"131 (BC_7, PL21B, bidir, X, 130, 1, Z), " &
+		"130 (BC_2, *, control, 1), " &
+		"129 (BC_7, PL21A, bidir, X, 128, 1, Z), " &
+		"128 (BC_2, *, control, 1), " &
+		"127 (BC_7, PL20D, bidir, X, 126, 1, Z), " &
+		"126 (BC_2, *, control, 1), " &
+		"125 (BC_7, PL20C, bidir, X, 124, 1, Z), " &
+		"124 (BC_2, *, control, 1), " &
+		"123 (BC_7, PL20B, bidir, X, 122, 1, Z), " &
+		"122 (BC_2, *, control, 1), " &
+		"121 (BC_7, PL20A, bidir, X, 120, 1, Z), " &
+		"120 (BC_2, *, control, 1), " &
+		"119 (BC_7, PL19D, bidir, X, 118, 1, Z), " &
+		"118 (BC_2, *, control, 1), " &
+		"117 (BC_7, PL19C, bidir, X, 116, 1, Z), " &
+		"116 (BC_2, *, control, 1), " &
+		"115 (BC_7, PL19B, bidir, X, 114, 1, Z), " &
+		"114 (BC_2, *, control, 1), " &
+		"113 (BC_7, PL19A, bidir, X, 112, 1, Z), " &
+		"112 (BC_2, *, control, 1), " &
+		"111 (BC_7, PL18D, bidir, X, 110, 1, Z), " &
+		"110 (BC_2, *, control, 1), " &
+		"109 (BC_7, PL18C, bidir, X, 108, 1, Z), " &
+		"108 (BC_2, *, control, 1), " &
+		"107 (BC_7, PL18B, bidir, X, 106, 1, Z), " &
+		"106 (BC_2, *, control, 1), " &
+		"105 (BC_7, PL18A, bidir, X, 104, 1, Z), " &
+		"104 (BC_2, *, control, 1), " &
+		"103 (BC_7, PL17D, bidir, X, 102, 1, Z), " &
+		"102 (BC_2, *, control, 1), " &
+		"101 (BC_7, PL17C, bidir, X, 100, 1, Z), " &
+		"100 (BC_2, *, control, 1), " &
+		"99 (BC_7, PL17B, bidir, X, 98, 1, Z), " &
+		"98 (BC_2, *, control, 1), " &
+		"97 (BC_7, PL17A, bidir, X, 96, 1, Z), " &
+		"96 (BC_2, *, control, 1), " &
+		"95 (BC_7, PL16D, bidir, X, 94, 1, Z), " &
+		"94 (BC_2, *, control, 1), " &
+		"93 (BC_7, PL16C, bidir, X, 92, 1, Z), " &
+		"92 (BC_2, *, control, 1), " &
+		"91 (BC_7, PL16B, bidir, X, 90, 1, Z), " &
+		"90 (BC_2, *, control, 1), " &
+		"89 (BC_7, PL16A, bidir, X, 88, 1, Z), " &
+		"88 (BC_2, *, control, 1), " &
+		"87 (BC_7, PL14D, bidir, X, 86, 1, Z), " &
+		"86 (BC_2, *, control, 1), " &
+		"85 (BC_7, PL14C, bidir, X, 84, 1, Z), " &
+		"84 (BC_2, *, control, 1), " &
+		"83 (BC_7, PL14B, bidir, X, 82, 1, Z), " &
+		"82 (BC_2, *, control, 1), " &
+		"81 (BC_7, PL14A, bidir, X, 80, 1, Z), " &
+		"80 (BC_2, *, control, 1), " &
+		"79 (BC_7, PL13D, bidir, X, 78, 1, Z), " &
+		"78 (BC_2, *, control, 1), " &
+		"77 (BC_7, PL13C, bidir, X, 76, 1, Z), " &
+		"76 (BC_2, *, control, 1), " &
+		"75 (BC_7, PL13B, bidir, X, 74, 1, Z), " &
+		"74 (BC_2, *, control, 1), " &
+		"73 (BC_7, PL13A, bidir, X, 72, 1, Z), " &
+		"72 (BC_2, *, control, 1), " &
+		"71 (BC_7, PL12D, bidir, X, 70, 1, Z), " &
+		"70 (BC_2, *, control, 1), " &
+		"69 (BC_7, PL12C, bidir, X, 68, 1, Z), " &
+		"68 (BC_2, *, control, 1), " &
+		"67 (BC_7, PL12B, bidir, X, 66, 1, Z), " &
+		"66 (BC_2, *, control, 1), " &
+		"65 (BC_7, PL12A, bidir, X, 64, 1, Z), " &
+		"64 (BC_2, *, control, 1), " &
+		"63 (BC_7, PL11D, bidir, X, 62, 1, Z), " &
+		"62 (BC_2, *, control, 1), " &
+		"61 (BC_7, PL11C, bidir, X, 60, 1, Z), " &
+		"60 (BC_2, *, control, 1), " &
+		"59 (BC_7, PL11B, bidir, X, 58, 1, Z), " &
+		"58 (BC_2, *, control, 1), " &
+		"57 (BC_7, PL11A, bidir, X, 56, 1, Z), " &
+		"56 (BC_2, *, control, 1), " &
+		"55 (BC_7, PL10D, bidir, X, 54, 1, Z), " &
+		"54 (BC_2, *, control, 1), " &
+		"53 (BC_7, PL10C, bidir, X, 52, 1, Z), " &
+		"52 (BC_2, *, control, 1), " &
+		"51 (BC_7, PL10B, bidir, X, 50, 1, Z), " &
+		"50 (BC_2, *, control, 1), " &
+		"49 (BC_7, PL10A, bidir, X, 48, 1, Z), " &
+		"48 (BC_2, *, control, 1), " &
+		"47 (BC_7, PL7D, bidir, X, 46, 1, Z), " &
+		"46 (BC_2, *, control, 1), " &
+		"45 (BC_7, PL7C, bidir, X, 44, 1, Z), " &
+		"44 (BC_2, *, control, 1), " &
+		"43 (BC_7, PL7B, bidir, X, 42, 1, Z), " &
+		"42 (BC_2, *, control, 1), " &
+		"41 (BC_7, PL7A, bidir, X, 40, 1, Z), " &
+		"40 (BC_2, *, control, 1), " &
+		"39 (BC_7, PL6D, bidir, X, 38, 1, Z), " &
+		"38 (BC_2, *, control, 1), " &
+		"37 (BC_7, PL6C, bidir, X, 36, 1, Z), " &
+		"36 (BC_2, *, control, 1), " &
+		"35 (BC_7, PL6B, bidir, X, 34, 1, Z), " &
+		"34 (BC_2, *, control, 1), " &
+		"33 (BC_7, PL6A, bidir, X, 32, 1, Z), " &
+		"32 (BC_2, *, control, 1), " &
+		"31 (BC_7, PL5D, bidir, X, 30, 1, Z), " &
+		"30 (BC_2, *, control, 1), " &
+		"29 (BC_7, PL5C, bidir, X, 28, 1, Z), " &
+		"28 (BC_2, *, control, 1), " &
+		"27 (BC_7, PL5B, bidir, X, 26, 1, Z), " &
+		"26 (BC_2, *, control, 1), " &
+		"25 (BC_7, PL5A, bidir, X, 24, 1, Z), " &
+		"24 (BC_2, *, control, 1), " &
+		"23 (BC_7, PL4D, bidir, X, 22, 1, Z), " &
+		"22 (BC_2, *, control, 1), " &
+		"21 (BC_7, PL4C, bidir, X, 20, 1, Z), " &
+		"20 (BC_2, *, control, 1), " &
+		"19 (BC_7, PL4B, bidir, X, 18, 1, Z), " &
+		"18 (BC_2, *, control, 1), " &
+		"17 (BC_7, PL4A, bidir, X, 16, 1, Z), " &
+		"16 (BC_2, *, control, 1), " &
+		"15 (BC_7, PL3D, bidir, X, 14, 1, Z), " &
+		"14 (BC_2, *, control, 1), " &
+		"13 (BC_7, PL3C, bidir, X, 12, 1, Z), " &
+		"12 (BC_2, *, control, 1), " &
+		"11 (BC_7, PL3B, bidir, X, 10, 1, Z), " &
+		"10 (BC_2, *, control, 1), " &
+		"9 (BC_7, PL3A, bidir, X, 8, 1, Z), " &
+		"8 (BC_2, *, control, 1), " &
+		"7 (BC_7, PL2D, bidir, X, 6, 1, Z), " &
+		"6 (BC_2, *, control, 1), " &
+		"5 (BC_7, PL2C, bidir, X, 4, 1, Z), " &
+		"4 (BC_2, *, control, 1), " &
+		"3 (BC_7, PL2B, bidir, X, 2, 1, Z), " &
+		"2 (BC_2, *, control, 1), " &
+		"1 (BC_7, PL2A, bidir, X, 0, 1, Z), " &
+		"0 (BC_2, *, control, 1)";
+
+end LFMXO4_110HC_CABGA484;

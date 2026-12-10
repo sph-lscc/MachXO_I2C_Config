@@ -4,7 +4,8 @@
 > the `lattice-prompt` MCP server) and to the reference copy of FPGA-RD-02190, which is not part
 > of the repository.
 
-Status: **approved** (user, 2026-12-10: "we go with the original plan"), decisions D1..D6. Branch `machxo4`.
+Status: **approved** (user, 2026-12-10: "we go with the original plan"), decisions D1..D6; D7
+added 2026-12-10 (user decision on O6). Branch `machxo4`.
 
 ## 1. Requirement
 
@@ -53,14 +54,14 @@ Status: **approved** (user, 2026-12-10: "we go with the original plan"), decisio
 | Dual boot (LFMXO4) | primary in internal flash, golden in SPI flash at offset **0x010000**; MASTER_SPI_PORT=ENABLE, DUALBOOTGOLDEN, CONFIGURATION=CFG | FPGA-TN-02393 Section 6.3.1, Table 6.3 |
 | EFB IP | `lscc_efb` 1.3.0 (LFMXO4), Radiant IP tree `ip/LFMXO4/efb`; user guide FPGA-IPUG-02287 | `ip_search` |
 | Clock | OSCH internal oscillator, NOM_FREQ 26.60 MHz (table value) | FPGA-TN-02391 Table 19.3 |
-| Global I2C bus | SCL0 = B12 (PT27C_SCL), SDA0 = A12 (PT27D_SDA) through R35/R37; K1/K2 (ASC, R97/R98); 2 kOhm resistors drawn at the FPGA's SCL/SDA in the schematic | FPGA-EB-02073 Table 6.2, schematic |
+| Global I2C bus | SCL0 = B12 (PT27C_SCL), SDA0 = A12 (PT27D_SDA) through R35/R37; also K1 (SCL0) / K2 (SDA0) through R98/R97 (fitted, for ASC programming; unused balls in this design, weak pull-down); 2 kOhm resistors drawn at the FPGA's SCL/SDA in the schematic | FPGA-EB-02073 v1.1 Table 6.2, schematic, BOM |
 | FTDI I2C path | channel B: FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1/BDBUS2 (R24/R25), switches U10/U11 with JP10 (USB_I2C_EN, LED D57) | FPGA-EB-02073 Table 6.1, schematic; R23..R25 fitted (user) |
 | FTDI on `lb` | FT2232H without serial number, currently USB 3:27 (`ftdi://ftdi:2232:3:1b/1` JTAG, `/2` I2C); channel B low byte reads all high | `uart-lb --list`; read-only level check 2026-12-10 |
 | SPI flash | U6 W25Q64JV (64 Mbit, BOM line 88); CS# from CSSPIN (AA3) through **JP8** | FPGA-EB-02073 BOM and schematic |
 | LEDs | XLED0..7 active low at G1, H2, J2, F4, H1, J1, G3, G4 (bank 5, 3.3 V) | FPGA-EB-02073 v1.1 Table 7.3, as used and proven on this board by `up_dn_cntr_xo4` |
 
-The locally stored user guide is v1.0, whose LED table differs from v1.1. The v1.1 pins are used
-because they are proven on this board. A copy of v1.1 is to be stored in `docs/`.
+User guide v1.1 is stored in `docs/` (2026-12-10); its LED table is the one used here (v1.0
+differed).
 
 ## 3. Architecture
 
@@ -78,6 +79,13 @@ FT2232H ch. B (BDBUS0/1/2) --JP10, U10/U11--> SCL0/SDA0 --R35/R37--> B12/A12
 - The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). Checked
   against the Lattice lfmxo4 EFB simulation model (2026-12-10, `src/tb/tb_efb_ack.sv`): every
   configuration-register access is acknowledged on the second edge, so no change is needed.
+- REFRESH lockout (D7): the core watches the acknowledged WISHBONE writes. When a frame whose
+  first byte is 0x79 is closed (0x70 <= 0x00), it sets `bridge_enable = 0` (SCL/SDA masked, SDA
+  released): the target NACKs and makes no configuration access. The refresh reconfigures the
+  device; if it does not happen, the target comes back after 2^23 clocks (about 315 ms).
+  tREFRESH is 5.2 ms typical, 9.1 ms worst case for the LFMXO4-110 from internal flash
+  (FPGA-DS-02125 Table 3.25); a fallback to the golden image (36 KB `.bit` at MCCLK 2.08 MHz)
+  adds about 0.15 s.
 - Top level and core in SystemVerilog; the bridge stays Verilog-2001.
 
 ### Images (one Radiant project, three implementations, identical sysCONFIG)
@@ -102,6 +110,7 @@ XLED7 blinks in every image. sysCONFIG for all images: `CONFIGURATION=CFG`,
 | D4 | Transparent-mode updates only, 7-bit addressing only, no configuration-logic reset address | The bridge supports only these |
 | D5 | Host tool renamed `scripts/xo4_cfg_i2c.py`, pyftdi `I2cController` on channel B, device addressed by USB bus/address | The FT2232H has no serial number |
 | D6 | Radiant project in `lscc/`, constraints in `src/cst/*.pdc`, EFB generated into `src/ip/` | Project layout rules |
+| D7 | Reload by REFRESH, not PROGRAMN (`SDM_PORT=DISABLE`); REFRESH lockout in the core, idle wait in the host tool (user decision 2026-12-10) | No access may reach the configuration logic during tREFRESH (FPGA-IPUG-02287 Table 6.15) |
 
 ### 4.1 Alternative considered and rejected (2026-12-10)
 
@@ -116,7 +125,7 @@ would have needed a hardware test.
 
 | Id | Test | Needs | Status |
 | :-- | :-- | :-- | :-- |
-| S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | **Passed** 2026-12-10 |
+| S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH and REFRESH lockout | - | **Passed** 2026-12-10 (lockout added the same day) |
 | S2 | EFB WISHBONE cycle length with the Lattice EFB model (O4) | - | **Passed** 2026-12-10 |
 | B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** 2026-12-10 |
 | T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | To do |
@@ -132,20 +141,22 @@ Hardware writes (T1..T7) are run only after confirmation, one step at a time.
 
 ## 6. Open items
 
-- O1: confirm JP8 (flash CS) and JP10 (USB I2C) are fitted on this board.
-- O2: obtain FPGA-EB-02073 v1.1 for `docs/`.
+- O1: closed 2026-12-10: JP8 and JP10 are installed (user).
+- O2: closed 2026-12-10: FPGA-EB-02073 v1.1 downloaded to `docs/` (user: "use latest document");
+  it confirms the LED balls (Table 7.3) and the SCL0/SDA0 connections.
 - O3: Radiant Programmer chain file for "Program Feature Row" (needs the security setup structure
   that a Programmer scan normally fills in).
 - O4: closed 2026-12-10 (S2): ack on the second edge for every access.
-- O5: no MachXO4 BSDL file is installed on `lb`, so the JTAG SAMPLE part of T0
-  (`scripts/bus_connectivity.py`, `scripts/ftdi_pin_map.py`, still MachXO3 cell numbers) cannot
-  run. Either provide the LFMXO4-110HC BBG484 BSDL (Lattice web site) or drop the SAMPLE step;
-  T2 and T3 prove the bus path directly.
-- O6: bitgen warns that with the controller SPI port enabled, PROGRAMN, DONE and INITN are
-  recommended, and FPGA-TN-02393 Section 7.2.7 recommends `SDM_PORT=PROGRAMN` for dual boot
-  (PROGRAMN is ball E15, JP5 pin 1 on the board). The images keep the default
-  `SDM_PORT=DISABLE`; REFRESH (0x79) over I2C or JTAG and a power cycle are the reload paths.
-  Changing this is a decision for the user.
+- O5: closed 2026-12-10: BSDL FPGA-MD-02108 v1.0 (`LFMXO4_110HC_CABGA484.bsm`) downloaded to
+  `docs/` (user: "Download the necessary BSDL files as needed"). B12/PT27C = cell 671,
+  A12/PT27D = cell 669, BSR length 760, SAMPLE 0x1C; the JTAG scripts are retargeted.
+- O6: closed 2026-12-10, decision D7 (user: "Use a Refresh cycle not the PROGRAMN pin. Update
+  the design if necessary to include support for this"). `SDM_PORT=DISABLE` stays; the bitgen
+  warning about PROGRAMN/DONE/INITN is accepted. Reload is by REFRESH (0x79 00 00). Design
+  update: FPGA-IPUG-02287 Table 6.15 states that any configuration access during tREFRESH aborts
+  the refresh and leaves the device unprogrammed, so the core now disables the soft target after
+  a REFRESH frame (REFRESH lockout, Section 3) and the host tool keeps the bus idle for
+  `--refresh-wait` (default 300 ms) before reading USERCODE.
 - O7 (design check for future software releases): the MachXO4 EFB simulation model may not
   return the correct device ID; it was ported incorrectly from the MachXO3 model (known issue,
   user 2026-12-10). Radiant 2026.1.1 returns 0x012B2043 instead of 0x712BE043, so S2 does not

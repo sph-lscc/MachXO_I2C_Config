@@ -12,7 +12,8 @@ project was restarted on the MachXO4 Development Board on 2026-12-10 as a new pr
 
 - `src/rtl/I2C2WB_bridge.v`: FPGA-RD-02190 v1.0, unchanged except the four simulation-only
   `#100` delays removed.
-- `src/rtl/i2c_cfg_core.sv`: OSCH (`NOM_FREQ "26.60"`), power-on reset, bridge, `efb_cfg`, LEDs.
+- `src/rtl/i2c_cfg_core.sv`: OSCH (`NOM_FREQ "26.60"`), power-on reset, bridge, `efb_cfg`,
+  REFRESH lockout (added 2026-12-10, design plan D7), LEDs.
 - `src/ip/efb_cfg`: generated 2026-12-10 with `radiant_ip_generate`:
   - `vlnv=latticesemi.com:module:lscc_efb:1.3.0`, `name=efb_cfg`,
     `output_dir=/mnt/lscc/devel/Claude/I2C_Config/src/ip/efb_cfg`,
@@ -35,12 +36,13 @@ project was restarted on the MachXO4 Development Board on 2026-12-10 as a new pr
 - `radiant_build_detached(rdf_path=..., impl=golden)` ignored `impl` and rebuilt the active
   implementation (`primary_a`). All three are therefore built with
   `radiant_build_detached(tcl_path=.../scripts/build.tcl)`, which activates each one
-  ([`logs/build_all.log`](../logs/build_all.log), 54 s).
+  ([`logs/build_all.log`](../logs/build_all.log)).
 - Results, identical for all three implementations:
   - `PAR_SUMMARY` timing score setup 0.000, hold 0.000; `validate_timing` valid, constraint
     coverage 100 %, no failing endpoints at any corner;
-  - 109 registers, 128 LUT4, EFB 1/1, oscillator 1/1, 19 PIO sites;
-  - Synplify estimate for `osc_clk` (26.6 MHz requested) 161.8 MHz.
+  - first build (2026-12-10 09:14): 109 registers, 128 LUT4; rebuild with the REFRESH lockout
+    (09:29): 136 registers, 171 LUT4 (the 27 extra registers are the 24-bit lockout counter and
+    its flags, so map kept the logic); EFB 1/1, oscillator 1/1, 19 PIO sites.
 - The first build had 96.5 % coverage: SCL/SDA inputs, the SDA output and the LEDs. They are
   asynchronous by design (the bridge oversamples SCL/SDA through a 3-tap filter), so
   [`src/cst/i2c_cfg.sdc`](../src/cst/i2c_cfg.sdc) declares them false paths.
@@ -70,7 +72,13 @@ project was restarted on the MachXO4 Development Board on 2026-12-10 as a new pr
 sim_filelist=.../sim/rtl_filelist.f, top=tb_i2c_cfg, skip_validate=true, clean=true)`:
 `TEST PASSED`, 0 errors, 0 warnings ([`logs/sim_rtl.log`](../logs/sim_rtl.log)). At 100 and
 400 kHz: IDCODE 0x712BE043, address 0x41 ignored, USERCODE, erase, 4-page program, single-page
-read-back, DONE, USERCODE after update `PRMB`; 94 frames.
+read-back, DONE, USERCODE after update `PRMB`, REFRESH.
+
+T5 since the REFRESH lockout (D7): after REFRESH, `refresh_lock` must be set, an IDCODE frame to
+0x40 must be NACKed with no frame reaching the EFB model, and IDCODE must answer again after the
+lockout (`defparam dut.u_core.REFRESH_LOCK_BIT = 14`, about 0.6 ms). Result: `T5 address NACKed,
+no access during lockout (ok)` and `T5 IDCODE after lockout = 712be043 (ok)` at both rates,
+`TEST PASSED`.
 
 ### S2: EFB WISHBONE cycle length with the Lattice EFB model (design plan O4, 2026-12-10)
 
@@ -95,8 +103,13 @@ sim_filelist=.../sim/efb_ack_filelist.f, top=tb_efb_ack, skip_validate=true, cle
 
 [`scripts/xo4_cfg_i2c.py`](../scripts/xo4_cfg_i2c.py), retargeted 2026-12-10: IDCODE 0x712BE043,
 FPGA-TN-02393 command references, URL from `$XO4_I2C_URL`. `--dry-run program` with
-`lscc/primary_a/i2c_cfg_primary_a.jed` parses 2224 pages and USERCODE 0x50524D41 and produces
-4463 transactions; erase operand 0x040000 (CFG only); no 0xE4/0xF8.
+`lscc/primary_a/i2c_cfg_primary_a.jed` parses 2224 pages and USERCODE 0x50524D41; erase operand
+0x040000 (CFG only); no 0xE4/0xF8.
+
+REFRESH (D7): `do_refresh()` sends 0x79 00 00, keeps the bus idle for `--refresh-wait` ms (default
+300) and then polls USERCODE for up to 2 s. Basis: tREFRESH 5.2 ms typical, worst case 1.75 x
+(FPGA-DS-02125 Table 3.25; FPGA-TN-02393 flow "Delay 1.75x"); golden fallback: 36 KB `.bit` at
+MCCLK 2.08 MHz is about 0.14 s.
 
 On `lb`: pyftdi 0.57.2 is in the user site, so run without `python3 -I`, from `/`. The FT2232H has
 no serial number; on 2026-12-10 it was `ftdi://ftdi:2232:3:1b/1` (JTAG) and `/2` (I2C). Run
@@ -105,16 +118,25 @@ no serial number; on 2026-12-10 it was `ftdi://ftdi:2232:3:1b/1` (JTAG) and `/2`
 ## 5. Board facts used
 
 - LEDs XLED0..XLED7 at G1, H2, J2, F4, H1, J1, G3, G4, active low (FPGA-EB-02073 v1.1 Table 7.3;
-  the local v1.0 table differs; proven on this board by the `up_dn_cntr_xo4` project).
+  proven on this board by the `up_dn_cntr_xo4` project).
+- JP8 and JP10 are installed (user, 2026-12-10).
 - SCL0/SDA0 to B12/A12 through R35/R37; FTDI channel B through R23..R25 and U10/U11, enabled by
   JP10 (LED D57).
 - SPI flash U6 W25Q64JV, CS# from CSSPIN (AA3) through JP8.
 - PROGRAMN is ball E15 (JP5 pin 1).
 
-## 6. Not yet available
+## 6. Downloaded documents (2026-12-10)
 
-- JTAG SAMPLE checks (`scripts/bus_connectivity.py`, `scripts/ftdi_pin_map.py`) still have
-  MachXO3 boundary-scan cell numbers. No MachXO4 BSDL is installed on `lb` (design plan O5).
+From the Lattice web site (product pages MachXO4 and MachXO4 Development Board), as decided by the
+user for O2 and O5:
+- FPGA-EB-02073 v1.1 (document id 55014), replaces v1.0. Confirms LEDs (Table 7.3) and the global
+  I2C bus (Table 6.2): SCL0/SDA0 reach B12/A12 (R35/R37) and K1/K2 (R98/R97, fitted 0-ohm,
+  for ASC programming).
+- FPGA-DS-02125 v1.0 (id 54749): tREFRESH.
+- FPGA-MD-02108 v1.0 (id 55028), BSDL zip; `LFMXO4_110HC_CABGA484.bsm` stored. IR 8, IDCODE 0xE0
+  (value 0x712BE043), SAMPLE 0x1C, BSR 760; cells B12/PT27C 671, A12/PT27D 669, K1/PL14B 83,
+  K2/PL14A 81. `scripts/bus_connectivity.py` and `scripts/ftdi_pin_map.py` retargeted (URLs now
+  arguments, bus:address form).
 
 ## 7. Hardware tests
 
