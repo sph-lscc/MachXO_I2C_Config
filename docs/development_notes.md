@@ -203,9 +203,34 @@ Notes:
   with the I2C reads.
 - T7 stops the update cleanly before DONE; it does not model a power loss during an I2C
   transfer.
-- Board state at the end of testing: golden image running, partial `primary_b` in internal flash,
-  Feature Row programmed. Step 11 of the Readme ("Recovery from the golden image") returns the
-  board to `primary_a`.
+- Board state at the end of the first test run: golden image running, partial `primary_b` in
+  internal flash, Feature Row programmed. Step 11 of the Readme ("Recovery from the golden
+  image") returns the board to `primary_a`.
+
+### Retest with `wb_one_access` (2026-12-10, design plan O9)
+
+Images from the rebuild with `wb_one_access`, branch `fix/wb_single_access`. The board is shared
+with another project; it was available only to this project for the retest, and the user accepted
+every board modification. FTDI URL `ftdi://ftdi:2232:3:20/2`, JTAG `FTUSB-2`.
+
+| Test | Command | Result | Log |
+| :-- | :-- | :-- | :-- |
+| T1 | `programmerc run_xcf.tcl t1_golden_spi.xcf FTUSB-2` | `JTAG Chain Verification. No Errors`, erase, program, verify, `Operation: successful.` (6 s); new `.bit` (36539 bytes) | [`o9_t1_program_golden.log`](../logs/o9_t1_program_golden.log) |
+| - | `lines`, `usercode`, `status` (read-only), then `refresh` | Before: DONE 0 (FPGA cleared by the JTAG-to-SPI programming). After REFRESH: USERCODE **`PTMA`**, status 0x00080100: the internal flash had been reprogrammed with another project's image since T7, so the device booted it instead of falling back to the golden image | [`o9_t1_refresh.log`](../logs/o9_t1_refresh.log) |
+| T6 (from `PTMA`) | `program --jed primary_a.jed --verify` through the `PTMA` image's soft target | 2256 pages in 79.5 s; 0 different; status 0x00080F09 | [`o9_t6a_program_primary_a.log`](../logs/o9_t6a_program_primary_a.log), [`_tx`](../logs/o9_t6a_program_primary_a_tx.log) |
+| - | `refresh`, `status`, `verify --jed primary_a.jed` | **`PRMA`**, status 0x00080100; Feature Row `0000000000000000` / FEABITS `0e20` same as the JEDEC (the other project left them unchanged); 2256 pages 0 different | [`o9_t6a_refresh_verify.log`](../logs/o9_t6a_refresh_verify.log) |
+| T5 | `erase`, `status`, `refresh`, `status` (`primary_a` running) | Erase status 0x00000E09, then 0x00000109; after REFRESH **`GLD1`** (new golden image), status 0x00600100 | [`o9_t5_erase_refresh.log`](../logs/o9_t5_erase_refresh.log) |
+| T6 | `program --jed primary_a.jed --verify` (golden image's soft target), `refresh` | 2256 pages in 79.3 s; 0 different; status 0x00680F09; after REFRESH **`PRMA`**, status 0x00080100 | [`o9_t6_program_primary_a.log`](../logs/o9_t6_program_primary_a.log), [`_tx`](../logs/o9_t6_program_primary_a_tx.log) |
+| T7 | `program --jed primary_b.jed --stop-after 1000` (`primary_a` running), `refresh` | 1000 of 2260 pages, no USERCODE, no DONE; status 0x00000E09 at the stop, 0x00000109 afterwards; after REFRESH **`GLD1`**, status 0x00600100 | [`o9_t7_partial_refresh.log`](../logs/o9_t7_partial_refresh.log), [`_tx`](../logs/o9_t7_partial_primary_b_tx.log) |
+| - | `program --jed primary_a.jed --verify` (golden image), `refresh` | 0 different; **`PRMA`**, status 0x00080100 | [`o9_final_primary_a.log`](../logs/o9_final_primary_a.log) |
+
+- All status values equal those of the first test run; SCL and SDA were idle high after every
+  command.
+- Every byte through both new soft targets (golden and `primary_a`) arrived once: the frames,
+  the read-back (0 different over 2256 pages, three times) and the USERCODE and status reads
+  were all correct.
+- Board state at the end of the retest: `primary_a` running (internal flash), new golden image
+  in SPI flash at 0x010000, Feature Row unchanged.
 
 ## 8. Corrections made during development
 

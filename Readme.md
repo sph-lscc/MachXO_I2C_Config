@@ -32,13 +32,16 @@ No release has been tagged yet. Tags will be named `r<Radiant version>` (for exa
 
 ## Test summary
 
-All tests passed on 2026-12-10. Details and logs: [`docs/development_notes.md`](docs/development_notes.md).
+All tests passed on 2026-12-10. After the `wb_one_access` change (one EFB access per bridge
+strobe) the images were rebuilt and S1, S2, B1, T1, T5, T6 and T7 were repeated and passed; the
+page counts below are from the first build (the rebuilt `primary_a` has 2256 pages, `primary_b`
+2260). Details and logs: [`docs/development_notes.md`](docs/development_notes.md).
 
 | Id | Test | Result |
 | :-- | :-- | :-- |
 | S1 | RTL simulation of the soft target with a behavioural EFB model, 100 and 400 kHz: IDCODE, address filter, USERCODE, erase, program, single-page read-back, DONE, REFRESH and REFRESH lockout | `TEST PASSED` |
 | S2 | Bridge WISHBONE timing through `wb_one_access`: Lattice EFB simulation model, and slaves that acknowledge after 1, 2 and 3 clocks; negative control without the adapter | One access per strobe, correct data, error flag only for 3 clocks; double accesses detected without the adapter; `TEST PASSED` |
-| B1 | Radiant build of the three images | Timing met (setup and hold score 0), 100 % constraint coverage; 136 registers, 171 LUT4 |
+| B1 | Radiant build of the three images | Timing met (setup and hold score 0), 100 % constraint coverage; 147 registers, 175 LUT4 |
 | T0 | Read-only: JTAG IDCODE; the FTDI I2C lines reach B12/A12 (JTAG boundary-scan SAMPLE) | IDCODE 0x712BE043; bus path proven |
 | T1 | Golden image into the SPI flash at 0x010000 over JTAG | Programmed and verified |
 | T2 | Erase internal flash and Feature Row over JTAG; blank device answers through the hardened I2C port | IDCODE 0x712BE043 over I2C |
