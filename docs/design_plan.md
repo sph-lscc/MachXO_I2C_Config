@@ -134,7 +134,7 @@ would have needed a hardware test.
 | T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | **Passed** 2026-12-10 (CFG through the hardened port, verified; Feature Row over JTAG; `PRMA` and full verify through the soft target; REFRESH returns `PRMA`) |
 | T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | **Passed** 2026-12-10 (programmed and verified through the soft target; REFRESH loads `PRMB`) |
 | T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | **Passed** 2026-12-10 (`GLD1`; status bit 22 SPIm Fail 1 set) |
-| T6 | From the golden image, program `primary_a` through the soft target | JP10 | To do |
+| T6 | From the golden image, program `primary_a` through the soft target | JP10 | Step 1 (programmed and verified from golden) **passed** 2026-12-10; REFRESH to do |
 | T7 | Interrupt programming before DONE; REFRESH: golden boots | JP10, JP8 | To do |
 
 Hardware writes (T1..T7) are run only after confirmation, one step at a time.
