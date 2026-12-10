@@ -122,6 +122,31 @@ Hardware writes (T1..T7) were run only after confirmation, one step at a time.
   issue, user 2026-12-10). Radiant 2026.1.1 returns 0x012B2043 instead of 0x712BE043, so S2 does
   not check the value. A fix is scheduled, but the release is not known: re-run S2 with each new
   Radiant release and, once the model returns 0x712BE043, make `tb_efb_ack` require it.
+- O9 (to address on a later visit, noted 2026-12-10): the bridge's fixed two-clock WISHBONE
+  access depends on the EFB acknowledging in the second clock. That holds for `efb_cfg` here
+  (O4 closed), but it is not checked by the design.
+  - Found in the Nokia PTM3 project (branch `feature/i2c_target`, `docs/i2c_target_plan.md`,
+    Section 3 item 2). There the same bridge reaches `EFB_INTF` (UFM enabled) at 8 MHz through a
+    WISHBONE crossbar. The simulation model acknowledged in the **first** clock, so every access
+    happened twice: TXDR bytes were written twice, RXDR bytes were read twice, and IDCODE read
+    as `2b6043ff`.
+  - Not yet known whether the UFM set-up or the 8 MHz clock causes the faster acknowledge.
+  - The REFRESH lockout in `i2c_cfg_core.sv` (`wb_wr_done`) relies on the same assumption.
+  - Suggested fix:
+    1. Leave `I2C2WB_bridge.v` (FPGA-RD-02190) unchanged.
+    2. Add a module, for example `src/rtl/wb_one_access.sv`, between `u_bridge` and `u_efb`. It
+       passes exactly one access per bridge strobe, holds the read data until the strobe ends,
+       and sets a sticky error if a strobe ends without an acknowledge. Take `wb_wr_done` from
+       its output. The PTM3 adapter in `src/i2c_cfg_target/i2c_cfg_target.sv` is a working
+       version; afterwards both projects should share the one file.
+    3. Extend `tb_efb_ack` with a behavioural slave with an acknowledge delay of 1, 2 and
+       3 clocks. Check one access per strobe and correct read data for each; the error flag
+       must stay low for 1 and 2 clocks and be set for 3. Re-run `sim/rtl` and `sim/efb_ack`.
+       Optional: run `efb_cfg` at 8 MHz to find the cause.
+    4. Rebuild the three images, check timing and topology, and repeat T1, T5 and T7 on the
+       board (each hardware step confirmed first).
+    5. Work on a branch (for example `fix/wb_single_access`) and record the change in
+       `docs/development_notes.md` and in the comments that say the acknowledge is not needed.
 
 Closed 2026-12-10:
 - O1: JP8 and JP10 installed (user).
