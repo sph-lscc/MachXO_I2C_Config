@@ -325,7 +325,7 @@ USERCODE `PRMA` before; `79 00 00`, bus idle 300 ms; first USERCODE poll: **`PRM
 REFRESH sent through the soft target reloads the device from internal flash (decision D7), and
 that the update through the soft target works end to end. T4 passed.
 
-### T5: erase CFG through the soft target, REFRESH to golden (2026-12-10): step 1 passed
+### T5: erase CFG through the soft target, REFRESH to golden (2026-12-10): passed
 
 Step 1 (user: "proceed"), primary_b running: `xo4_cfg_i2c.py erase` (new command: transparent
 mode, `0E 04 00 00`, CFG only) ([`logs/t5_erase_cfg.log`](../logs/t5_erase_cfg.log)): USERCODE
@@ -333,5 +333,15 @@ mode, `0E 04 00 00`, CFG only) ([`logs/t5_erase_cfg.log`](../logs/t5_erase_cfg.l
 transactions (mostly busy polls); exit code 0. Afterwards USERCODE is still `PRMB` (running
 image) and status 0x00000109 (DONE = 1 for the running image; bit 19, set at 0x00080100 before,
 is now clear, which matches an erased flash).
+
+Step 2, REFRESH through the soft target (user: "proceed") ([`logs/t5_refresh.log`](../logs/t5_refresh.log)):
+`79 00 00`, bus idle 300 ms; first USERCODE poll: **`GLD1`** (0x474C4431); status 0x00600100;
+IDCODE 0x712BE043; `scan` 0x40 and 0x60 (the golden image's soft target); JTAG USERCODE
+0x474C4431, DONE = 1; SCL/SDA idle high. Status per FPGA-TN-02393 Table 8.3: bit 22 SPIm Fail 1
+("primary pattern failed when dual-boot is enabled"; Section 6.3.3: set when the primary image is
+fully erased), bit 21 Std Preamble (an unencrypted bitstream was loaded), bit 19 SDM EN = 0 (not
+booted from internal flash), BSE error code 0. The dual-boot fallback to the golden image in SPI
+flash at 0x010000 works, triggered by REFRESH. `describe_status` in the tool now decodes SDM_EN,
+primary_fail and BSE. T5 passed.
 
 T6..T7 not run yet (design plan Section 5).

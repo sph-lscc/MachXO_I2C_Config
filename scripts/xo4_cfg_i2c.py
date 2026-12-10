@@ -153,8 +153,10 @@ class Xo4Cfg:
 
 
 def describe_status(s):
+    """Fields from FPGA-TN-02393 Table 8.3 (LFMXO4 status register)."""
     return (f"0x{s:08X} (DONE={s >> 8 & 1}, enabled={s >> 9 & 1}, busy={s >> 12 & 1}, "
-            f"fail={s >> 13 & 1})")
+            f"fail={s >> 13 & 1}, SDM_EN={s >> 19 & 1}, primary_fail={s >> 22 & 1}, "
+            f"BSE={s >> 23 & 7})")
 
 
 # ----------------------------------------------------------------------------------------------
