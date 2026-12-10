@@ -132,7 +132,7 @@ would have needed a hardware test.
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** 2026-12-10 |
 | T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | **Passed** 2026-12-10 (IDCODE 0x712BE043 through the hardened port, after the O8 tool fix) |
 | T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | **Passed** 2026-12-10 (CFG through the hardened port, verified; Feature Row over JTAG; `PRMA` and full verify through the soft target; REFRESH returns `PRMA`) |
-| T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | To do |
+| T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | Step 1 (programmed and verified through the soft target) **passed** 2026-12-10; REFRESH to do |
 | T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | To do |
 | T6 | From the golden image, program `primary_a` through the soft target | JP10 | To do |
 | T7 | Interrupt programming before DONE; REFRESH: golden boots | JP10, JP8 | To do |

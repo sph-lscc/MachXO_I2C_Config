@@ -309,4 +309,14 @@ place; T4 shows it (USERCODE has to change from `PRMA` to `PRMB` after REFRESH).
 
 T3 passed.
 
-T4..T7 not run yet (design plan Section 5).
+### T4: primary_b through the soft target (2026-12-10): step 1 passed
+
+Step 1 (user: "proceed"), primary_a running: `xo4_cfg_i2c.py program --jed
+lscc/primary_b/i2c_cfg_primary_b.jed --verify` ([`logs/t4_program_primary_b.log`](../logs/t4_program_primary_b.log),
+transactions [`logs/t4_program_primary_b_tx.log`](../logs/t4_program_primary_b_tx.log)):
+IDCODE 0x712BE043; Feature Row and FEABITS `0e20` same as the JEDEC file; erase CFG status
+0x00000E09; 2247 pages in 79.2 s (the same rate as the hardened port); read-back 0 different;
+final status 0x00080F09 (DONE = 1, fail = 0); 9177 transactions; exit code 0. USERCODE afterwards
+is still `PRMA`: the USERCODE command returns the running image's value until a reload.
+
+T5..T7 not run yet (design plan Section 5).
