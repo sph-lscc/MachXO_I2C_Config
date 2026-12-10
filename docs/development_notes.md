@@ -169,4 +169,22 @@ successful.` (6 s).
 Note: `Enable SPI` loads the SPI loader into SRAM, replacing the running design until the next
 power cycle or refresh. The internal flash and the Feature Row were not changed.
 
-T2..T7 not run yet (design plan Section 5).
+### T2: erase to a blank device (2026-12-10): erase done, I2C check pending a power cycle
+
+User approval: "proceeed". The programmer algorithm `XO4LF.svp` (Programmer 2026.1.1,
+`data/vmdata/database/MachNG`) implements `Erase Only` as `DIRECT_FLASH_ERASE`: JTAG ISC_ERASE
+with operand 0x0E (Feature Row, CFG and UFM). `Erase CFG Only` and `Erase CFG and EBR Only` exist
+for later. Chain file [`scripts/xcf/t2_erase_flash.xcf`](../scripts/xcf/t2_erase_flash.xcf) (FLASH,
+Direct Programming, `Erase Only`, FTUSB-2, TCK divider 10)
+([`logs/t2_erase_flash.log`](../logs/t2_erase_flash.log)): `Number of Loop = 375/4500`,
+`Operation: successful.` (6 s).
+
+Read-only I2C checks right after the erase, without a power cycle
+([`logs/t2_i2c_checks.log`](../logs/t2_i2c_checks.log)): `scan` (address+R probes) reports
+acknowledges at 0x40 and 0x41, but every write to 0x40 or 0x41 is NACKed at the address byte, so
+IDCODE, USERCODE, status and Feature Row reads fail. Probable cause: the device is still in the
+JTAG programming state left by the erase (JTAG has priority over the I2C configuration port);
+the plan's check is for a blank device after power-up. Next: power cycle by the user, then repeat
+the read-only checks.
+
+T3..T7 not run yet (design plan Section 5).
