@@ -21,6 +21,8 @@ Commands
   featurerow                    read the Feature Row and FEABITS (read-only)
   program --jed F [--verify] [--refresh]
                                 transparent-mode update of the configuration flash from a JEDEC file
+  erase                         erase the configuration flash only (CFG, 0E 04 00 00; never the
+                                Feature Row); the running image keeps running until a reload
   verify  --jed F               read back the Feature Row and the configuration flash and compare (read-only)
   refresh                       send REFRESH (0x79): the device reloads from its flash; then wait
                                 --refresh-wait ms with the bus idle and read USERCODE
@@ -271,6 +273,23 @@ def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
     return True
 
 
+def erase_cfg(x: Xo4Cfg):
+    """Erase the configuration flash only (transparent mode, 0E 04 00 00), DONE included.
+
+    The running image keeps running; the next REFRESH finds no valid internal image and the
+    device boots the golden image from SPI flash (DUALBOOTGOLDEN=EXTERNAL in the Feature Row).
+    """
+    check_idcode(x, x.dry)
+    x.cmd(0x74, 0x08, 0x00)
+    x.cmd(0x0E, 0x04, 0x00, 0x00)
+    x.wait_busy("erase", timeout=60)
+    s = x.status()
+    print(f"erased   operand 0x040000, status {describe_status(s)}")
+    x.cmd(0x26, 0x00, 0x00)
+    x.cmd(0xFF, 0xFF, 0xFF, 0xFF)
+    return not ((s >> 13) & 1) or x.dry
+
+
 def bus_lines(url: str):
     """Read SCL (BDBUS0) and SDA (BDBUS1, BDBUS2) with every channel B pin an input."""
     from pyftdi.ftdi import Ftdi
@@ -335,7 +354,7 @@ def main() -> int:
     ap.add_argument("--refresh-wait", type=float, default=300.0,
                     help="ms to keep the bus idle after REFRESH (default 300)")
     sub = ap.add_subparsers(dest="op", required=True)
-    for name in ("lines", "scan", "idcode", "usercode", "status", "featurerow", "refresh"):
+    for name in ("lines", "scan", "erase", "idcode", "usercode", "status", "featurerow", "refresh"):
         sub.add_parser(name)
     p = sub.add_parser("program")
     p.add_argument("--jed", required=True)
@@ -374,6 +393,8 @@ def main() -> int:
         elif a.op == "featurerow":
             fr, fea = x.feature_row()
             print(f"Feature Row {fr.hex()}  FEABITS {fea.hex()}")
+        elif a.op == "erase":
+            rc = 0 if erase_cfg(x) else 1
         elif a.op == "refresh":
             do_refresh(x, a.refresh_wait, a.dry_run)
         elif a.op == "verify":
