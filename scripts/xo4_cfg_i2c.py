@@ -21,7 +21,7 @@ Commands
   featurerow                    read the Feature Row and FEABITS (read-only)
   program --jed F [--verify] [--refresh]
                                 transparent-mode update of the configuration flash from a JEDEC file
-  verify  --jed F               read back the configuration flash and compare (read-only)
+  verify  --jed F               read back the Feature Row and the configuration flash and compare (read-only)
   refresh                       send REFRESH (0x79): the device reloads from its flash; then wait
                                 --refresh-wait ms with the bus idle and read USERCODE
 
@@ -184,6 +184,16 @@ class Jedec:
         self.device = dev.group(1) if dev else "?"
 
     @staticmethod
+    def e_field_bytes(bits):
+        """E-field (Feature Row, FEABITS) string to the bytes the device returns over I2C.
+
+        The first character is bit 0 (LSB). Found on the board in T3: the JEDEC FEABITS string
+        0000010001110000, programmed with the Radiant Programmer, reads back as 0x0E20 over I2C
+        (0xFB); the configuration pages use the opposite order (see __init__).
+        """
+        return int(bits[::-1], 2).to_bytes(len(bits) // 8, "big")
+
+    @staticmethod
     def bits_to_bytes(bits):
         return bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
 
@@ -200,7 +210,7 @@ def check_idcode(x: Xo4Cfg, dry):
 
 def compare_feature_row(x: Xo4Cfg, jed: Jedec):
     fr, fea = x.feature_row()
-    exp_fr, exp_fea = Jedec.bits_to_bytes(jed.fr_bits), Jedec.bits_to_bytes(jed.fea_bits)
+    exp_fr, exp_fea = Jedec.e_field_bytes(jed.fr_bits), Jedec.e_field_bytes(jed.fea_bits)
     same = fr == exp_fr and fea == exp_fea
     print(f"Feature Row device {fr.hex()} / FEABITS {fea.hex()}; "
           f"JEDEC {exp_fr.hex()} / {exp_fea.hex()} -> {'same' if same else 'DIFFERENT'}")
@@ -370,7 +380,8 @@ def main() -> int:
             jed = Jedec(a.jed)
             check_idcode(x, a.dry_run)
             x.cmd(0x74, 0x08, 0x00)
-            rc = 0 if verify(x, jed) else 1
+            fr_ok = compare_feature_row(x, jed)[0]   # valid only in transparent mode
+            rc = 0 if (verify(x, jed) and fr_ok) else 1
             x.cmd(0x26, 0x00, 0x00)
             x.cmd(0xFF, 0xFF, 0xFF, 0xFF)
         elif a.op == "program":

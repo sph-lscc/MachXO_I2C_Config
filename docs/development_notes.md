@@ -273,4 +273,31 @@ Step 2 preparation, O3 (read-only):
   without any setup filled in by a Programmer scan, so O3 is closed. The Programmer does not
   print the value read.
 
+Step 2, Feature Row over JTAG (user: "proceed"):
+- `programmerc scripts/xcf/run_xcf.tcl scripts/xcf/t3_program_feature_row.xcf FTUSB-2`
+  ([`logs/t3_program_feature_row.log`](../logs/t3_program_feature_row.log)): `JTAG Chain
+  Verification. No Errors`, `Program Feature Row`, `Operation: successful.` (10 s).
+- `Verify Feature Row` ([`logs/t3_verify_feature_row.log`](../logs/t3_verify_feature_row.log)):
+  refused by the Programmer, "Operation Verify Feature Row: is invalid for the LFMXO4-110HC
+  Device" (the operation is in `XO4LF.svp` but not offered for this device). The Feature Row was
+  verified over I2C instead (below).
+- Leaving programming mode booted primary_a from internal flash
+  ([`logs/t3_after_feature_row.log`](../logs/t3_after_feature_row.log)): JTAG USERCODE 0x50524D41,
+  status 0x00080100 (DONE = 1); over I2C USERCODE `PRMA`, IDCODE 0x712BE043, status DONE = 1;
+  `scan` now acknowledges only 0x40 and 0x60 (0x41 and 0x43 are gone: the hardened port is
+  disabled by `I2C_PORT=DISABLE`, and the soft target answers 0x40).
+- `verify --jed lscc/primary_a/i2c_cfg_primary_a.jed` through the soft target (read-only,
+  transparent mode; the tool now also compares the Feature Row in `verify`):
+  first run ([`logs/t3_verify_soft_target.log`](../logs/t3_verify_soft_target.log)): 2248 pages,
+  0 different, but FEABITS device 0x0E20 against 0x0470 from the JEDEC file. 0x0470 and 0x0E20
+  are bit-reversed 16-bit values: the JEDEC E field (`0000010001110000`) lists bit 0 first,
+  whereas the tool had read it MSB first like the configuration rows. FPGA-TN-02393 (E field)
+  does not state the order; the device value, written by the Radiant Programmer from this file,
+  settles it. Tool fixed (`Jedec.e_field_bytes`). Second run
+  ([`logs/t3_verify_soft_target_2.log`](../logs/t3_verify_soft_target_2.log)): Feature Row
+  `0000000000000000` / FEABITS `0e20`, same; 2248 pages, 0 different; exit code 0. This also
+  exercises the soft target's full read path (4502 transactions).
+- Feature Row reads outside transparent mode (`featurerow` command) return the placeholder
+  `00000000ffffffff` / `ffff` on both targets; only reads after `74 08 00` are valid.
+
 T4..T7 not run yet (design plan Section 5).
