@@ -59,7 +59,8 @@ Block diagram: [i2c_cfg_setup.svg](i2c_cfg_setup.svg).
   removed. WISHBONE clock 26.6 MHz: at least 16 x SCL for 400 kHz (the bridge's limit is 1 MHz).
 - The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). Checked
   against the Lattice lfmxo4 EFB simulation model (S2): every configuration-register access is
-  acknowledged on the second edge.
+  acknowledged on the second edge, and only there (an acknowledge on the first edge would give
+  two accesses per strobe; O9).
 - REFRESH lockout (D7): the core watches the acknowledged WISHBONE writes. When a frame whose
   first byte is 0x79 is closed (0x70 <= 0x00), it sets `bridge_enable = 0` (SCL/SDA masked, SDA
   released): the target NACKs and makes no configuration access. The refresh reconfigures the
@@ -102,7 +103,7 @@ would have to move to other pins, but the I2C pins must stay the same for the FT
 | Id | Test | Needs | Result (2026-12-10) |
 | :-- | :-- | :-- | :-- |
 | S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH and REFRESH lockout | - | **Passed** |
-| S2 | EFB WISHBONE cycle length with the Lattice EFB model | - | **Passed** (ack on the second edge) |
+| S2 | EFB WISHBONE cycle length with the Lattice EFB model; fails on an ack on the first edge, no ack by the second, or an ack after STB (O9) | - | **Passed** (ack on the second edge only) |
 | B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** |
 | T0 | Read-only: JTAG IDCODE; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | **Passed** |
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** |
@@ -132,6 +133,15 @@ Hardware writes (T1..T7) were run only after confirmation, one step at a time.
     as `2b6043ff`.
   - Not yet known whether the UFM set-up or the 8 MHz clock causes the faster acknowledge.
   - The REFRESH lockout in `i2c_cfg_core.sv` (`wb_wr_done`) relies on the same assumption.
+  - Not a fault of this design as built: S2 shows the acknowledge on the second edge, and the
+    hardware tests read IDCODE and USERCODE correctly and programmed through the soft target,
+    which double accesses would have corrupted.
+  - Interim step, done 2026-12-10: `tb_efb_ack` (S2) now also fails on an acknowledge on the
+    first edge (the double-access case, which it previously accepted) and on an acknowledge after
+    STB is released; re-run passed. S2 is re-run with each Radiant release (O7), so a change in
+    the EFB model's acknowledge timing is caught there.
+  - Do the fix below when the EFB set-up or the WISHBONE clock of this design changes, when the
+    PTM3 adapter is final (one shared file), or before the next release.
   - Suggested fix:
     1. Leave `I2C2WB_bridge.v` (FPGA-RD-02190) unchanged.
     2. Add a module, for example `src/rtl/wb_one_access.sv`, between `u_bridge` and `u_efb`. It
@@ -142,9 +152,12 @@ Hardware writes (T1..T7) were run only after confirmation, one step at a time.
     3. Extend `tb_efb_ack` with a behavioural slave with an acknowledge delay of 1, 2 and
        3 clocks. Check one access per strobe and correct read data for each; the error flag
        must stay low for 1 and 2 clocks and be set for 3. Re-run `sim/rtl` and `sim/efb_ack`.
+       Bring the error flag to a visible output (for example an LED), so it can be seen on the
+       board.
        Optional: run `efb_cfg` at 8 MHz to find the cause.
-    4. Rebuild the three images, check timing and topology, and repeat T1, T5 and T7 on the
-       board (each hardware step confirmed first).
+    4. Rebuild the three images, check timing and topology, and repeat T1, T5, T6 and T7 on the
+       board (each hardware step confirmed first). T6 (full program through the soft target,
+       USERCODE check) exercises the changed access path most completely.
     5. Work on a branch (for example `fix/wb_single_access`) and record the change in
        `docs/development_notes.md` and in the comments that say the acknowledge is not needed.
 

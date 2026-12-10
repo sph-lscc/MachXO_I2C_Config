@@ -88,6 +88,12 @@ sim_filelist=.../sim/efb_ack_filelist.f, top=tb_efb_ack, skip_validate=true, cle
   (STB for two clocks, data sampled on the second edge, ack ignored).
 - Result: all 10 accesses (writes to 0x70 and 0x71, reads of 0x73) acknowledged after 2 clocks;
   both timings read the same ID. The bridge's assumption holds; no `ack` wait is needed.
+- 2026-12-10 (design plan O9): the test now fails on an acknowledge on the first edge (the
+  EFB would complete the access on edge 1 and start a second one on edge 2, so bytes are written
+  or read twice; the earlier version accepted this case), on no acknowledge by the second edge,
+  and on an acknowledge after STB is released. Re-run: `TEST PASSED`, all 10 bridge accesses
+  acknowledged on edge 2 only. The three vopt warnings (unconnected `GSR` ports) are unchanged
+  from the earlier run.
 - The model needs `PUR_INST.PURNET` at the testbench top; `lfmxo4` has no PUR model, so the
   testbench has a stub (`tb_pur_stub`).
 - **Known tool issue, design check for future software releases (design plan O7):** the MachXO4
