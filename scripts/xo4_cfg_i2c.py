@@ -234,7 +234,7 @@ def verify(x: Xo4Cfg, jed: Jedec):
     return bad == 0
 
 
-def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
+def program(x: Xo4Cfg, jed: Jedec, do_verify: bool, stop_after: int = 0):
     print(f"JEDEC    {jed.device}, {len(jed.pages)} configuration pages, "
           f"USERCODE 0x{jed.usercode:08X}")
     check_idcode(x, x.dry)
@@ -254,6 +254,14 @@ def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
         x.wait_busy(f"page {p}")
         if p % 256 == 255:
             print(f"  {p + 1} pages, {time.monotonic() - t0:.1f} s")
+        if stop_after and p + 1 >= stop_after:
+            # Test T7: an update interrupted before DONE. Leave configuration mode without
+            # USERCODE and DONE; the next REFRESH has to fall back to the golden image.
+            print(f"stopped after {p + 1} pages (--stop-after): DONE not programmed")
+            print(f"status   {describe_status(x.status())}")
+            x.cmd(0x26, 0x00, 0x00)
+            x.cmd(0xFF, 0xFF, 0xFF, 0xFF)
+            return True
     print(f"programmed {len(jed.pages)} pages in {time.monotonic() - t0:.1f} s")
     x.cmd(0xC2, 0, 0, 0, data=jed.usercode.to_bytes(4, "big"))
     x.wait_busy("USERCODE")
@@ -362,6 +370,8 @@ def main() -> int:
     p.add_argument("--jed", required=True)
     p.add_argument("--verify", action="store_true")
     p.add_argument("--refresh", action="store_true")
+    p.add_argument("--stop-after", type=int, default=0, metavar="N",
+                   help="test only (T7): stop after N pages, without USERCODE and DONE")
     p = sub.add_parser("verify")
     p.add_argument("--jed", required=True)
     a = ap.parse_args()
@@ -409,7 +419,7 @@ def main() -> int:
             x.cmd(0xFF, 0xFF, 0xFF, 0xFF)
         elif a.op == "program":
             jed = Jedec(a.jed)
-            rc = 0 if program(x, jed, a.verify) else 1
+            rc = 0 if program(x, jed, a.verify, a.stop_after) else 1
             if rc == 0 and a.refresh:
                 do_refresh(x, a.refresh_wait, a.dry_run)
         print(f"{x.count} I2C transactions to 0x{a.addr:02X}" + (" (dry run)" if a.dry_run else ""))
