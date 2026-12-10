@@ -6,7 +6,7 @@
 // src/tb/cfg_wb_model.sv, and checks every WISHBONE frame and every byte read.
 //
 // The host sequence is the one used for the hardened I2C port at address 0x40
-// (FPGA-TN-02055 Figure 8.2 / Table 8.3, transparent mode). It is run at 100 kHz
+// (FPGA-TN-02393 Table 8.2, transparent mode). It is run at 100 kHz
 // and at 400 kHz.
 //
 // Pass criterion: the line "TEST PASSED" (any failure prints "TEST FAILED").
@@ -159,10 +159,10 @@ module tb_i2c_cfg;
         t_half = 1.0e6 / khz / 2.0;
         $display("\n%t ===== run at %0.0f kHz =====", $time, khz);
 
-        // T1: IDCODE (also the first command after power-up, TN-02055 Section 5.5)
+        // T1: IDCODE (also the first command after power-up, FPGA-TN-02393)
         f0 = dut.u_core.u_efb.n_frames;
         cfg_read('{8'hE0, 8'h00, 8'h00, 8'h00}, 4, r);
-        check32("T1 IDCODE", w32(r), 32'h612B_E043);
+        check32("T1 IDCODE", w32(r), 32'h712B_E043);
         check_frame("T1 frame", '{8'hE0, 8'h00, 8'h00, 8'h00});
         if (dut.u_core.u_efb.n_frames != f0 + 1)
             fail("T1: a repeated START must not open a second WISHBONE frame");
@@ -177,7 +177,7 @@ module tb_i2c_cfg;
         cfg_read('{8'hC0, 8'h00, 8'h00, 8'h00}, 4, r);
         check32("T3 USERCODE", w32(r), dut.u_core.u_efb.usercode);
 
-        // T4: transparent update of the configuration flash (TN-02055 Figure 8.2)
+        // T4: transparent update of the configuration flash (FPGA-TN-02393)
         for (int p = 0; p < NPG; p++) page[p] = {$urandom, $urandom, $urandom, $urandom};
 
         cfg_write('{8'h74, 8'h08, 8'h00});                         check_frame("enable", '{8'h74, 8'h08, 8'h00});

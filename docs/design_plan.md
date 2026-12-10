@@ -75,9 +75,9 @@ FT2232H ch. B (BDBUS0/1/2) --JP10, U10/U11--> SCL0/SDA0 --R35/R37--> B12/A12
 
 - `I2C2WB_bridge.v` from FPGA-RD-02190, unchanged except the simulation-only `#100` delays
   removed. WISHBONE clock 26.6 MHz: at least 16 x SCL for 400 kHz (the bridge's limit is 1 MHz).
-- The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). This is
-  checked in simulation against the Lattice EFB model where possible; if the model shows a longer
-  cycle, the core adds an `ack` wait (to be approved as a change).
+- The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). Checked
+  against the Lattice lfmxo4 EFB simulation model (2026-12-10, `src/tb/tb_efb_ack.sv`): every
+  configuration-register access is acknowledged on the second edge, so no change is needed.
 - Top level and core in SystemVerilog; the bridge stays Verilog-2001.
 
 ### Images (one Radiant project, three implementations, identical sysCONFIG)
@@ -116,8 +116,9 @@ would have needed a hardware test.
 
 | Id | Test | Needs | Status |
 | :-- | :-- | :-- | :-- |
-| S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | To do |
-| B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | To do |
+| S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | **Passed** 2026-12-10 |
+| S2 | EFB WISHBONE cycle length with the Lattice EFB model (O4) | - | **Passed** 2026-12-10 |
+| B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** 2026-12-10 |
 | T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | To do |
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | To do |
 | T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | To do |
@@ -135,4 +136,18 @@ Hardware writes (T1..T7) are run only after confirmation, one step at a time.
 - O2: obtain FPGA-EB-02073 v1.1 for `docs/`.
 - O3: Radiant Programmer chain file for "Program Feature Row" (needs the security setup structure
   that a Programmer scan normally fills in).
-- O4: EFB WISHBONE cycle length for the configuration registers (simulation, see Section 3).
+- O4: closed 2026-12-10 (S2): ack on the second edge for every access.
+- O5: no MachXO4 BSDL file is installed on `lb`, so the JTAG SAMPLE part of T0
+  (`scripts/bus_connectivity.py`, `scripts/ftdi_pin_map.py`, still MachXO3 cell numbers) cannot
+  run. Either provide the LFMXO4-110HC BBG484 BSDL (Lattice web site) or drop the SAMPLE step;
+  T2 and T3 prove the bus path directly.
+- O6: bitgen warns that with the controller SPI port enabled, PROGRAMN, DONE and INITN are
+  recommended, and FPGA-TN-02393 Section 7.2.7 recommends `SDM_PORT=PROGRAMN` for dual boot
+  (PROGRAMN is ball E15, JP5 pin 1 on the board). The images keep the default
+  `SDM_PORT=DISABLE`; REFRESH (0x79) over I2C or JTAG and a power cycle are the reload paths.
+  Changing this is a decision for the user.
+- O7 (design check for future software releases): the MachXO4 EFB simulation model may not
+  return the correct device ID; it was ported incorrectly from the MachXO3 model (known issue,
+  user 2026-12-10). Radiant 2026.1.1 returns 0x012B2043 instead of 0x712BE043, so S2 does not
+  check the value. A fix is scheduled, but the release is not known: re-run S2 with each new
+  Radiant release and, once the model returns 0x712BE043, make `tb_efb_ack` require it.

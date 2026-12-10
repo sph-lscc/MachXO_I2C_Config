@@ -1,8 +1,8 @@
 // =============================================================================
 // i2c_cfg_primary_b.sv
 //
-// Top level of implementation "primary_b" (lscc/i2c_cfg.ldf): primary image B, stored in the internal configuration flash (used to show an update from A to B).
-// USERCODE "PRMB" is set in src/cst/primary_b.lpf. See Readme.md, "Images".
+// Top level of implementation "primary_b" (lscc/i2c_cfg.rdf): primary image B, stored in the internal configuration flash (used to show an update from A to B).
+// USERCODE "PRMB" is set in src/cst/primary_b.pdc. See Readme.md, "Images".
 // =============================================================================
 `timescale 1ns / 1ps
 

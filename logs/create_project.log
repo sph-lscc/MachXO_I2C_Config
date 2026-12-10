@@ -1,0 +1,16 @@
+--- Lattice Radiant Software (64-bit) 2026.1.1.229.0  Patch Version(s) 34539
+--- Copyright (C) 1992-2025 Lattice Semiconductor Corporation.
+--- All Rights Reserved.
+--- Lattice Radiant Software install path: /mnt/tools/lscc/radiant/2026.1.1
+--- Date    : Thu Dec 10 09:12:42 EET 2026
+--- UserName: sphardy
+--- HostName: LinuxBox
+--- RunDir  : /mnt/lscc/devel/Claude/I2C_Config/scripts
+--- PID     : 941285
+--- TclFile : ./radiantc.tcl.941285
+--- LogFile : ./radiantc.log.941285
+--------------------------------------------------------------------------------
+
+INFO <2141002> - Not specify the default strategy name, try the current default strategy 'Strategy1'.
+INFO <2141002> - Not specify the default strategy name, try the current default strategy 'Strategy1'.
+Thank you for using Radiant. Total CPU/Elapsed time: 0 secs /0 secs 

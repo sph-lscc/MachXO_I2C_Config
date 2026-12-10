@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<RadiantModule architecture="xo4f00" date="2026 12 10 09:10:51" device="LFMXO4-110HC" device_int="xo4f9400" display_module="Embedded Functional Block" display_vendor="latticesemi.com" family="LFMXO4" gen_platform="IP Generation Executable" gen_platform_version="2026.1.1.229.0  Patch Version(s) 34539" generator="ipgen" library="module" module="lscc_efb" name="efb_cfg" operation="Commercial" package="BBG484" package_int="BBG484" partnumber="LFMXO4-110HC-5BBG484C" source_format="Verilog" speed="5" speed_int="5" vendor="latticesemi.com" version="1.3.0">
+ <Package>
+  <File modified="2026 12 10 09:10:51" name="rtl/efb_cfg_bb.v" type="black_box_verilog"/>
+  <File modified="2026 12 10 09:10:51" name="efb_cfg.cfg" type="cfg"/>
+  <File modified="2026 12 10 09:10:51" name="misc/efb_cfg_tmpl.v" type="template_verilog"/>
+  <File modified="2026 12 10 09:10:51" name="misc/efb_cfg_tmpl.vhd" type="template_vhdl"/>
+  <File modified="2026 12 10 09:10:51" name="rtl/efb_cfg.v" type="top_level_verilog"/>
+  <File modified="2026 12 10 09:10:51" name="constraints/constraint.sdc" stage="lse:all,synplify:all" type="tcl_constraints"/>
+  <File modified="2026 12 10 09:10:51" name="testbench/dut_params.v" type="dependency_file"/>
+  <File modified="2026 12 10 09:10:51" name="testbench/dut_inst.v" type="dependency_file"/>
+  <File modified="2026 12 10 09:10:51" name="component.xml" type="IP-XACT_component"/>
+  <File modified="2026 12 10 09:10:51" name="design.xml" type="IP-XACT_design"/>
+  <File modified="2026 08 26 08:12:47" name="testbench/tb_top.v" type="testbench_verilog"/>
+  <File modified="2026 01 20 06:38:51" name="testbench/tb_wb2apb.v" type="testbench_verilog"/>
+  <File modified="2026 01 12 05:59:41" name="testbench/efb_controller_1.v" type="testbench_verilog"/>
+  <File modified="2025 07 25 02:59:52" name="testbench/efb_controller_0.v" type="testbench_verilog"/>
+  <File modified="2026 04 08 08:50:31" name="testbench/spi_target_model.v" type="testbench_verilog"/>
+  <File modified="2025 08 26 06:59:45" name="testbench/tb_i2c_checker.v" type="testbench_verilog"/>
+  <File modified="2025 08 14 00:37:56" name="testbench/tb_pll_0.sv" type="testbench_system_verilog"/>
+  <File modified="2025 08 13 07:43:12" name="testbench/tb_pll_checker.v" type="testbench_verilog"/>
+  <File modified="2026 02 20 02:20:48" name="testbench/tb_timer_checker.v" type="testbench_verilog"/>
+  <File modified="2026 04 22 14:54:10" name="testbench/i2c_target_model.v" type="testbench_verilog"/>
+ </Package>
+</RadiantModule>

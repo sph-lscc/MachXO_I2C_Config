@@ -1,16 +1,16 @@
 // =============================================================================
 // cfg_wb_model.sv  (simulation only)
 //
-// Behavioural model of the MachXO3 EFB WISHBONE configuration interface, with the
-// same module name and ports as the generated core src/ip/config_efb/config_EFB.v.
+// Behavioural model of the MachXO4 EFB WISHBONE configuration interface, with the
+// same module name and ports as the generated core src/ip/efb_cfg/rtl/efb_cfg.v.
 // It replaces that core in RTL simulation so the testbench can check, frame by
 // frame, what the soft I2C target hands to the configuration logic.
 //
-// Registers (FPGA-TN-02064 Table 15.1): 0x70 CFGCR (bit 7 WBCE opens/closes a
+// Registers (FPGA-IPUG-02287): 0x70 CFGCR (bit 7 WBCE opens/closes a
 // command frame), 0x71 CFGTXDR (command/data byte in), 0x72 CFGSR, 0x73 CFGRXDR
 // (response byte out).
 //
-// Command behaviour is a simplified version of FPGA-TN-02055 Table 8.3: it is
+// Command behaviour is a simplified version of FPGA-TN-02393 Table 8.2: it is
 // enough to run the programming sequence end to end (IDCODE, USERCODE, status,
 // busy, enable, erase, page program, page read, DONE, disable, bypass, refresh).
 // It is NOT a model of the real configuration logic timing or of its read-back
@@ -18,7 +18,7 @@
 // =============================================================================
 `timescale 1ns / 1ps
 
-module config_EFB (
+module efb_cfg (
     input  wire       wb_clk_i,
     input  wire       wb_rst_i,
     input  wire       wb_cyc_i,
@@ -30,7 +30,7 @@ module config_EFB (
     output logic      wb_ack_o
 );
     // ---------------------------------------------------------------- settings
-    parameter logic [31:0] IDCODE     = 32'h612B_E043;   // LCMXO3LF-9400C
+    parameter logic [31:0] IDCODE     = 32'h712B_E043;   // LFMXO4-110HC
     parameter int          BUSY_ERASE = 60000;            // clocks busy after erase
     parameter int          BUSY_PROG  = 8000;            // clocks busy after a page/USERCODE/DONE program
     parameter int          NPAGES     = 64;              // modelled CFG pages
@@ -62,7 +62,7 @@ module config_EFB (
 
     function automatic int operands(byte op);
         // On the WISHBONE port every command has 3 operand bytes except the ones
-        // TN-02055 lists with 2 (enable 0x74/0xC6, disable 0x26, refresh 0x79).
+        // FPGA-TN-02393 lists with 2 (enable 0x74/0xC6, disable 0x26, refresh 0x79).
         case (op)
             8'h74, 8'hC6, 8'h26, 8'h79: return 2;
             default:                    return 3;
@@ -70,7 +70,7 @@ module config_EFB (
     endfunction
 
     function automatic logic [31:0] status_word();
-        // CFGSR-style status (TN-02055 Table 8.4): bit 12 busy, bit 13 fail,
+        // CFGSR-style status (FPGA-TN-02393 Table 8.3): bit 12 busy, bit 13 fail,
         // bit 8 DONE, bit 9 configuration interface enabled.
         return {18'b0, 1'b0, (busy_cnt != 0), 2'b0, if_enabled, done_bit, 8'b0};
     endfunction

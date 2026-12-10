@@ -1,22 +1,23 @@
 // =============================================================================
 // i2c_cfg_core.sv
 //
-// Soft I2C configuration target for the MachXO3LF, shared by every image of the
-// I2C_Config reference design (golden image in SPI flash, primary images in the
-// internal configuration flash).
+// Soft I2C configuration target for the MachXO4 (LFMXO4-110HC), shared by every
+// image of the I2C_Config design (golden image in SPI flash, primary images in
+// the internal configuration flash).
 //
 //   SCL/SDA (balls B12/A12, the dedicated I2C configuration pins, used as user
 //   I/O because SYSCONFIG I2C_PORT=DISABLE)
 //     -> I2C2WB_bridge (FPGA-RD-02190, I2C target -> WISHBONE master)
-//     -> config_EFB    (EFB with only the WISHBONE configuration interface)
+//     -> efb_cfg       (lscc_efb 1.3.0, WISHBONE configuration interface only,
+//        src/ip/efb_cfg; registers 0x70..0x75, FPGA-IPUG-02287)
 //     -> configuration logic (same command set as the hardened I2C port,
-//        FPGA-TN-02055 Table 8.3)
+//        FPGA-TN-02393)
 //
-// Clock: internal oscillator OSCH at OSC_FREQ. RD-02190 requires the WISHBONE
+// Clock: internal oscillator OSCH at OSC_FREQ (FPGA-TN-02391). RD-02190 requires the WISHBONE
 // clock to be at least 16 times the SCL rate (26.6 MHz -> 1.66 MHz SCL limit,
 // above the 400 kHz used here).
 //
-// LEDs (board D1..D8, active low): led[6:0] show LED_PATTERN (identifies the
+// LEDs (board XLED0..XLED7, active low): led[6:0] show LED_PATTERN (identifies the
 // image), led[7] blinks as a heartbeat.
 //
 // See Readme.md, "How it works", and docs/design_plan.md.
@@ -25,13 +26,13 @@
 
 module i2c_cfg_core #(
     parameter logic [6:0] I2C_ADDR      = 7'h40,    // soft target address (approved: same as the hardened port)
-    parameter logic [6:0] LED_PATTERN   = 7'h01,    // image identification on LEDs D1..D7
+    parameter logic [6:0] LED_PATTERN   = 7'h01,    // image identification on XLED0..XLED6
     parameter string      OSC_FREQ      = "26.60",  // OSCH NOM_FREQ, MHz
     parameter int         HEARTBEAT_BIT = 24        // led[7] toggles every 2^HEARTBEAT_BIT clocks (about 0.6 s at 26.6 MHz)
 ) (
     input  wire       scl,       // I2C clock (input only: the target never stretches the clock)
     inout  wire       sda,       // I2C data, open drain
-    output logic [7:0] led_n     // board LEDs, active low
+    output logic [7:0] led_n     // board LEDs XLED0..XLED7 (balls G1 H2 J2 F4 H1 J1 G3 G4), active low
 );
 
     // -------------------------------------------------------------------------
@@ -86,9 +87,9 @@ module i2c_cfg_core #(
     );
 
     // -------------------------------------------------------------------------
-    // EFB: WISHBONE configuration interface only (src/ip/config_efb)
+    // EFB: WISHBONE configuration interface only (src/ip/efb_cfg)
     // -------------------------------------------------------------------------
-    config_EFB u_efb (
+    efb_cfg u_efb (
         .wb_clk_i (clk),
         .wb_rst_i (rst),
         .wb_cyc_i (wb_cyc),

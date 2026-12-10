@@ -1,8 +1,8 @@
 // =============================================================================
 // i2c_cfg_primary_a.sv
 //
-// Top level of implementation "primary_a" (lscc/i2c_cfg.ldf): primary image A, stored in the internal configuration flash.
-// USERCODE "PRMA" is set in src/cst/primary_a.lpf. See Readme.md, "Images".
+// Top level of implementation "primary_a" (lscc/i2c_cfg.rdf): primary image A, stored in the internal configuration flash.
+// USERCODE "PRMA" is set in src/cst/primary_a.pdc. See Readme.md, "Images".
 // =============================================================================
 `timescale 1ns / 1ps
 

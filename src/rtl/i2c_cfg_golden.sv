@@ -1,8 +1,8 @@
 // =============================================================================
 // i2c_cfg_golden.sv
 //
-// Top level of implementation "golden" (lscc/i2c_cfg.ldf): golden (fail-safe) image, stored in the external SPI flash at 0x010000.
-// USERCODE "GLD1" is set in src/cst/golden.lpf. See Readme.md, "Images".
+// Top level of implementation "golden" (lscc/i2c_cfg.rdf): golden (fail-safe) image, stored in the external SPI flash at 0x010000.
+// USERCODE "GLD1" is set in src/cst/golden.pdc. See Readme.md, "Images".
 // =============================================================================
 `timescale 1ns / 1ps
 

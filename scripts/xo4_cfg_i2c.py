@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""MachXO3LF configuration over I2C: one host tool for the hardened I2C port and the soft target.
+"""MachXO4 configuration over I2C: one host tool for the hardened I2C port and the soft target.
 
-Both targets accept the same commands (FPGA-TN-02055 Table 8.3), so every operation here is the
+Both targets accept the same commands (FPGA-TN-02393 Table 8.2), so every operation here is the
 same byte sequence for either; only --addr differs (both are 0x40 in this design, approved).
 
-Transport: FT2232H channel B on the MachXO3-9400 Development Board (FPGA-EB-02004, Figure A.3).
-FTDI_SCL is BDBUS0 and FTDI_SDA is BDBUS1/BDBUS2 (the standard MPSSE I2C wiring), connected to the
-global I2C bus SCL0/SDA0 only when jumper JP10 is installed (red LED D57 on). The tool uses pyftdi's
-I2cController on interface 2. (Corrected 2026-12-10: an earlier version bit-banged BCBUS0/BCBUS2,
-which are not connected on this board.) Clock stretching is not supported (neither target
-stretches).
+Transport: FT2232H channel B on the MachXO4 Development Board (FPGA-EB-02073). FTDI_SCL is
+BDBUS0 and FTDI_SDA is BDBUS1/BDBUS2 (the standard MPSSE I2C wiring, through R23..R25 and the
+U10/U11 switches), connected to SCL0/SDA0 (balls B12/A12) only when jumper JP10 is installed
+(LED D57 on). The tool uses pyftdi's I2cController on interface 2. Clock stretching is not
+supported (neither target stretches).
 
 Commands
   scan                          address probe 0x08..0x77 (read one byte with NACK; writes nothing)
@@ -20,18 +19,19 @@ Commands
   verify  --jed F               read back the configuration flash and compare (read-only)
   refresh                       send REFRESH (0x79): the device reloads from its flash
 
-Options: --addr (default 0x40), --url (default $XO3_I2C_URL or ftdi://ftdi:2232/2), --khz
+Options: --addr (default 0x40), --url (default $XO4_I2C_URL or ftdi://ftdi:2232/2; the board's
+FT2232H has no serial number, so on lb use the bus:address form, e.g. ftdi://ftdi:2232:3:1b/2,
+and run --list-style discovery again after a re-plug), --khz
 (default 100), --dry-run (print the transactions instead of using the bus), --log FILE.
 
 Procedure choices that keep the two targets identical (see Readme.md, "Host programming tool"):
   * Transparent mode only (0x74 08 00); the soft target cannot use offline mode.
   * Flash read-back uses single-page reads (Set Address 0xB4, then 0x73 00 00 01 + 16 bytes),
     because multi-page reads return extra undefined and dummy bytes on the hardened I2C port
-    but not on the WISHBONE interface (FPGA-TN-02055 Section 8.6, Figure 8.8).
+    but not on the WISHBONE interface (FPGA-TN-02393, Reading Flash Pages).
   * Busy is polled with 0xF0 (bit 7); no fixed delays.
   * The Feature Row is read and compared but never written: erase is CFG only (0x0E 04 00 00),
-    and 0xE4/0xF8 are never sent. The Feature Row is programmed once over JTAG (design plan
-    open item O1, option (b), decided 2026-12-09).
+    and 0xE4/0xF8 are never sent. The Feature Row is programmed over JTAG (design plan D3).
 """
 import argparse
 import os
@@ -39,7 +39,7 @@ import re
 import sys
 import time
 
-IDCODE_XO3LF_9400 = 0x612BE043
+IDCODE_LFMXO4_110 = 0x712BE043
 
 
 # ----------------------------------------------------------------------------------------------
@@ -48,9 +48,9 @@ IDCODE_XO3LF_9400 = 0x612BE043
 class FtdiI2c:
     """I2C master on FT2232H channel B, low byte, with pyftdi's I2cController.
 
-    Board wiring (FPGA-EB-02004 Figure A.3): FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1 (R24) and
-    BDBUS2 (R25). This is the standard MPSSE I2C wiring (SCL, SDA out, SDA in), so the pyftdi
-    controller is used as is. BCBUS0..7 are not connected on this board.
+    Board wiring (FPGA-EB-02073): FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1 (R24) and BDBUS2
+    (R25). This is the standard MPSSE I2C wiring (SCL, SDA out, SDA in), so the pyftdi
+    controller is used as is.
     """
 
     def __init__(self, url: str, khz: float):
@@ -101,9 +101,9 @@ class DryRun:
 
 
 # ----------------------------------------------------------------------------------------------
-# Configuration commands (FPGA-TN-02055 Table 8.3)
+# Configuration commands (FPGA-TN-02393 Table 8.2)
 # ----------------------------------------------------------------------------------------------
-class Xo3Cfg:
+class Xo4Cfg:
     def __init__(self, bus, addr: int, log=None, dry=False):
         self.bus, self.addr, self.log, self.dry = bus, addr, log, dry
         self.count = 0
@@ -185,14 +185,14 @@ class Jedec:
 # ----------------------------------------------------------------------------------------------
 # Operations
 # ----------------------------------------------------------------------------------------------
-def check_idcode(x: Xo3Cfg, dry):
-    idc = x.idcode()  # also flushes the receive FIFO after power-up (TN-02055 Section 5.5)
+def check_idcode(x: Xo4Cfg, dry):
+    idc = x.idcode()  # also flushes the receive FIFO after power-up (FPGA-TN-02393)
     print(f"IDCODE   0x{idc:08X}")
-    if not dry and idc != IDCODE_XO3LF_9400:
-        raise RuntimeError(f"unexpected IDCODE 0x{idc:08X} (expected 0x{IDCODE_XO3LF_9400:08X})")
+    if not dry and idc != IDCODE_LFMXO4_110:
+        raise RuntimeError(f"unexpected IDCODE 0x{idc:08X} (expected 0x{IDCODE_LFMXO4_110:08X})")
 
 
-def compare_feature_row(x: Xo3Cfg, jed: Jedec):
+def compare_feature_row(x: Xo4Cfg, jed: Jedec):
     fr, fea = x.feature_row()
     exp_fr, exp_fea = Jedec.bits_to_bytes(jed.fr_bits), Jedec.bits_to_bytes(jed.fea_bits)
     same = fr == exp_fr and fea == exp_fea
@@ -201,7 +201,7 @@ def compare_feature_row(x: Xo3Cfg, jed: Jedec):
     return same, exp_fr, exp_fea
 
 
-def verify(x: Xo3Cfg, jed: Jedec):
+def verify(x: Xo4Cfg, jed: Jedec):
     bad = 0
     for p, page in enumerate(jed.pages):
         x.cmd(0xB4, 0, 0, 0, data=bytes([0x00, 0x00, p >> 8 & 0x3F, p & 0xFF]), quiet=True)
@@ -214,7 +214,7 @@ def verify(x: Xo3Cfg, jed: Jedec):
     return bad == 0
 
 
-def program(x: Xo3Cfg, jed: Jedec, do_verify: bool):
+def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
     print(f"JEDEC    {jed.device}, {len(jed.pages)} configuration pages, "
           f"USERCODE 0x{jed.usercode:08X}")
     check_idcode(x, x.dry)
@@ -266,7 +266,7 @@ def scan(bus):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--url", default=os.environ.get("XO3_I2C_URL", "ftdi://ftdi:2232/2"))
+    ap.add_argument("--url", default=os.environ.get("XO4_I2C_URL", "ftdi://ftdi:2232/2"))
     ap.add_argument("--addr", type=lambda v: int(v, 0), default=0x40)
     ap.add_argument("--khz", type=float, default=100.0)
     ap.add_argument("--dry-run", action="store_true")
@@ -284,7 +284,7 @@ def main() -> int:
 
     bus = DryRun() if a.dry_run else FtdiI2c(a.url, a.khz)
     log = open(a.log, "w") if a.log else None
-    x = Xo3Cfg(bus, a.addr, log, a.dry_run)
+    x = Xo4Cfg(bus, a.addr, log, a.dry_run)
     rc = 0
     try:
         if a.op == "scan":

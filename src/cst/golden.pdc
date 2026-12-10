@@ -1,0 +1,29 @@
+# Physical constraints, implementation "golden" (lscc/i2c_cfg.rdf).
+# Device LFMXO4-110HC-5BBG484C on the MachXO4 Development Board (FPGA-EB-02073).
+# The three .pdc files differ only in USERCODE; keep the other lines identical.
+
+# ---- sysCONFIG (FPGA-TN-02393 Sections 6.3.1 and 7) ----
+# Primary image in internal flash, golden image in SPI flash at 0x010000 (DUALBOOTGOLDEN=EXTERNAL).
+# I2C_PORT=DISABLE releases B12/A12 to the soft target (design plan D2).
+ldc_set_sysconfig {CONFIGURATION=CFG MASTER_SPI_PORT=ENABLE DUALBOOTGOLDEN=EXTERNAL I2C_PORT=DISABLE JTAG_PORT=ENABLE SLAVE_SPI_PORT=DISABLE}
+
+# ---- USERCODE "GLD1" (ASCII, as hex) ----
+ldc_set_attribute {FORMAT=HEX CODE=474C4431}
+
+# ---- Soft I2C target: dedicated I2C configuration balls used as user I/O ----
+# B12 = PT27C_SCL, A12 = PT27D_SDA; bank 0 at 3.3 V; board pull-ups to 3.3 V.
+ldc_set_location -site {B12} [get_ports scl]
+ldc_set_location -site {A12} [get_ports sda]
+ldc_set_port -iobuf {IO_TYPE=LVCMOS33 PULLMODE=UP} [get_ports scl]
+ldc_set_port -iobuf {IO_TYPE=LVCMOS33 PULLMODE=UP} [get_ports sda]
+
+# ---- LEDs XLED0..XLED7, active low (FPGA-EB-02073 v1.1 Table 7.3) ----
+ldc_set_location -site {G1} [get_ports {led_n[0]}]
+ldc_set_location -site {H2} [get_ports {led_n[1]}]
+ldc_set_location -site {J2} [get_ports {led_n[2]}]
+ldc_set_location -site {F4} [get_ports {led_n[3]}]
+ldc_set_location -site {H1} [get_ports {led_n[4]}]
+ldc_set_location -site {J1} [get_ports {led_n[5]}]
+ldc_set_location -site {G3} [get_ports {led_n[6]}]
+ldc_set_location -site {G4} [get_ports {led_n[7]}]
+ldc_set_port -iobuf {IO_TYPE=LVCMOS33} [get_ports {led_n[*]}]
