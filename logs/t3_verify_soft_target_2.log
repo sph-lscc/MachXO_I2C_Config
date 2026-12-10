@@ -1,8 +1,0 @@
-bus lines (FTDI released): SCL=1 SDA=1/1
-IDCODE   0x712BE043
-Feature Row device 0000000000000000 / FEABITS 0e20; JEDEC 0000000000000000 / 0e20 -> same
-verify: 2248 pages, 0 different
-4502 I2C transactions to 0x40
-rc=0
-USERCODE 0x50524D41 'PRMA'
-1 I2C transactions to 0x40

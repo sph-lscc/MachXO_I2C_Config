@@ -196,7 +196,7 @@ module tb_i2c_cfg;
         cfg_write('{8'hC2, 8'h00, 8'h00, 8'h00, 8'h50, 8'h52, 8'h4D, 8'h42});   // USERCODE "PRMB"
         wait_not_busy("USERCODE");
 
-        // verify by read-back, one page at a time as scripts/xo3_cfg_i2c.py does
+        // verify by read-back, one page at a time as scripts/xo4_cfg_i2c.py does
         // (Set Address 0xB4, then Read 0x73 00 00 01: identical on the hardened port and here)
         exp.delete();
         r.delete();

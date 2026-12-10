@@ -2,7 +2,7 @@
 """MachXO4 configuration over I2C: one host tool for the hardened I2C port and the soft target.
 
 Both targets accept the same commands (FPGA-TN-02393 Table 8.2), so every operation here is the
-same byte sequence for either; only --addr differs (both are 0x40 in this design, approved).
+same byte sequence for either; only --addr could differ (both are 0x40 in this design).
 
 Transport: FT2232H channel B on the MachXO4 Development Board (FPGA-EB-02073). FTDI_SCL is
 BDBUS0 and FTDI_SDA is BDBUS1/BDBUS2 (the standard MPSSE I2C wiring, through R23..R25 and the
@@ -10,7 +10,7 @@ U10/U11 switches), connected to SCL0/SDA0 (balls B12/A12) only when jumper JP10 
 (LED D57 on). The tool uses pyftdi's I2cController on interface 2. pyftdi drives SCL from the
 FT2232H and cannot follow clock stretching. The hardened configuration I2C target does stretch
 SCL: on the blank device a read probe at 0x40 (a "blind read", which FPGA-TN-02393 Section 6.5
-says to avoid) left it holding SCL low until power-off (development notes, T2). The tool
+says to avoid) can leave it holding SCL low until power-off. The tool
 therefore never reads without first sending a command, and checks that SCL and SDA are both
 idle high (FTDI pins released) before it opens the bus; it stops with an error otherwise.
 
@@ -19,18 +19,21 @@ Commands
   scan                          address probe 0x08..0x77 (START, address + write, STOP; no data)
   idcode | usercode | status    read-only queries
   featurerow                    read the Feature Row and FEABITS (read-only)
-  program --jed F [--verify] [--refresh]
-                                transparent-mode update of the configuration flash from a JEDEC file
+  program --jed F [--verify] [--refresh] [--stop-after N]
+                                transparent-mode update of the configuration flash from a JEDEC file;
+                                --stop-after N (test only) stops after N pages without USERCODE/DONE
   erase                         erase the configuration flash only (CFG, 0E 04 00 00; never the
                                 Feature Row); the running image keeps running until a reload
   verify  --jed F               read back the Feature Row and the configuration flash and compare (read-only)
   refresh                       send REFRESH (0x79): the device reloads from its flash; then wait
                                 --refresh-wait ms with the bus idle and read USERCODE
 
-Options: --refresh-wait MS (default 300), --addr (default 0x40), --url (default $XO4_I2C_URL or ftdi://ftdi:2232/2; the board's
-FT2232H has no serial number, so on lb use the bus:address form, e.g. ftdi://ftdi:2232:3:1b/2,
-and run --list-style discovery again after a re-plug), --khz
-(default 100), --dry-run (print the transactions instead of using the bus), --log FILE.
+Options: --url (default $XO4_I2C_URL or ftdi://ftdi:2232/2; the board's FT2232H has no serial
+number, so give the bus:address form, e.g. ftdi://ftdi:2232:<bus>:<addr>/2, which changes on
+re-plug or power cycle), --addr (default 0x40), --khz (default 100), --refresh-wait MS (default
+300), --dry-run (print the transactions instead of using the bus), --log FILE.
+
+Exit codes: 0 pass, 1 verify/program failure, 3 bus not idle (a line held low).
 
 Procedure choices that keep the two targets identical (see Readme.md, "Host programming tool"):
   * Transparent mode only (0x74 08 00); the soft target cannot use offline mode.
