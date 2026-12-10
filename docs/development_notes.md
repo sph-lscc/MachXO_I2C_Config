@@ -359,4 +359,14 @@ Step 2, REFRESH through the golden image's soft target (user: "proceed")
 status 0x00080100 (DONE = 1, SDM EN = 1, SPIm Fail 1 = 0, BSE 0); JTAG USERCODE 0x50524D41;
 SCL/SDA idle high. Recovery from the golden image works. T6 passed.
 
-T7 not run yet (design plan Section 5).
+### T7: update interrupted before DONE, REFRESH to golden (2026-12-10): step 1 passed
+
+Step 1 (user: "proceed"), primary_a running: `xo4_cfg_i2c.py program --jed
+lscc/primary_b/i2c_cfg_primary_b.jed --stop-after 1000` (new test option: stop after N pages,
+leave configuration mode without USERCODE and DONE)
+([`logs/t7_partial_primary_b.log`](../logs/t7_partial_primary_b.log), transactions
+[`logs/t7_partial_primary_b_tx.log`](../logs/t7_partial_primary_b_tx.log)): erase CFG status
+0x00000E09; 1000 of 2247 pages programmed; status at the stop 0x00000E09 (DONE 0, SDM EN 0);
+`26`, `FF`; exit code 0. Afterwards USERCODE `PRMA` (running image), status 0x00000109 (DONE = 1
+for the running image, SDM EN = 0: no complete image in flash). This is an update stopped
+cleanly before DONE, not a power loss during an I2C transfer.

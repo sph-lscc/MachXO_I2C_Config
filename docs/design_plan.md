@@ -135,7 +135,7 @@ would have needed a hardware test.
 | T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | **Passed** 2026-12-10 (programmed and verified through the soft target; REFRESH loads `PRMB`) |
 | T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | **Passed** 2026-12-10 (`GLD1`; status bit 22 SPIm Fail 1 set) |
 | T6 | From the golden image, program `primary_a` through the soft target | JP10 | **Passed** 2026-12-10 (programmed and verified from golden; REFRESH loads `PRMA`, SPIm Fail 1 cleared) |
-| T7 | Interrupt programming before DONE; REFRESH: golden boots | JP10, JP8 | To do |
+| T7 | Interrupt programming before DONE; REFRESH: golden boots | JP10, JP8 | Step 1 (1000 of 2247 pages, no DONE) **passed** 2026-12-10; REFRESH to do |
 
 Hardware writes (T1..T7) are run only after confirmation, one step at a time.
 
