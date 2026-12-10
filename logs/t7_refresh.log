@@ -1,0 +1,16 @@
+## refresh
+bus lines (FTDI released): SCL=1 SDA=1/1
+refresh sent; bus idle for 300 ms
+after refresh: USERCODE 0x474C4431 'GLD1'
+2 I2C transactions to 0x40
+rc=0
+## after
+bus lines (FTDI released): SCL=1 SDA=1/1
+status   0x00600100 (DONE=1, enabled=0, busy=0, fail=0, SDM_EN=0, primary_fail=1, BSE=0)
+1 I2C transactions to 0x40
+IDCODE   0x712BE043
+1 I2C transactions to 0x40
+## JTAG
+IDCODE    0x712BE043
+USERCODE  0x474C4431
+STATUS64  0x0000000000600100  low32 0x00600100 DONE=1 ISC=0 BUSY=0 FAIL=0

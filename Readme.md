@@ -18,8 +18,10 @@ Notes:
   - Once running, every image provides a soft I2C target on the same pins and at the same
     address (0x40). It accepts the same configuration commands, so the primary image is updated
     in the same way, with the same host tool.
-- **Status:** built (timing met, 100 % constraint coverage) and simulated. The hardware tests have
-  not been run yet (see "Running on the board").
+- **Status:** built (timing met, 100 % constraint coverage), simulated, and tested on the MachXO4
+  Development Board: hardened-port programming of a blank device, updates through the soft
+  target, REFRESH, and fallback to the golden image after an erased or interrupted update all
+  passed (test plan T0 to T7).
 - How the design was developed and tested: [`docs/development_notes.md`](docs/development_notes.md).
   The requirement, the decisions and the test plan: [`docs/design_plan.md`](docs/design_plan.md).
 
@@ -184,7 +186,11 @@ testbench uses 14).
 - `scripts/bus_connectivity.py --jtag <url>/1 --i2c <url>/2` checks the I2C path without
   disturbing the running design (BSDL [FPGA-MD-02108](docs/FPGA-MD-02108-1-0-LFMXO4_110HC_CABGA484.bsm)).
 - JTAG uses channel A. The test sequence (T0 to T7) is in
-  [`docs/design_plan.md`](docs/design_plan.md), Section 5. Not run yet.
+  [`docs/design_plan.md`](docs/design_plan.md), Section 5; results in
+  [`docs/development_notes.md`](docs/development_notes.md).
+- The host tool never reads without first sending a command, and probes addresses with writes
+  only: a read probe at the hardened configuration port of a blank device can leave it holding
+  SCL low until power-off (FPGA-TN-02393 Section 6.5).
 
 ## References
 
