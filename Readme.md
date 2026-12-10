@@ -136,12 +136,12 @@ Parameters of `i2c_cfg_core`: `I2C_ADDR` (7'h40), `LED_PATTERN`, `OSC_FREQ` ("26
    then run top `tb_i2c_cfg` to the end. Pass: `TEST PASSED`.
 4. **Golden image:** Programmer, SPI flash S25FL116K (JTAG to SPI pass-through), program
    `lscc/golden/i2c_cfg_golden.bit` at address 0x010000.
-5. **Primary image:** fit JP10, erase the device's internal flash including the Feature Row over
-   JTAG (blank device), then program the configuration flash through the hardened port:
-   `python3 scripts/xo3_cfg_i2c.py program --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify`.
-   Program the Feature Row of the same `.jed` over JTAG, then send `refresh` (soft target).
-   Do not REFRESH before the Feature Row is written: the hardened port and the soft target would
-   both answer at 0x40. See open item O1 in [`docs/design_plan.md`](docs/design_plan.md).
+5. **Primary image:** program `lscc/primary_a/i2c_cfg_primary_a.jed` (configuration flash and
+   Feature Row) over JTAG with the Radiant Programmer, operation `Erase,Program,Verify`
+   (`scripts/xcf/h2_program_primary_a_ftusb0.xcf`), then power-cycle. On this board the hardened
+   I2C port cannot be used on a blank device: SCL0/SDA0 have no pull-up resistors, and a blank
+   MachXO3 has only weak pull-downs on its I/Os. The images pull B12/A12 up (`PULLMODE=UP`), so
+   I2C works once an image runs.
 6. **Update through the soft target:** the same command with `primary_b`. Pass: `usercode` reports
    `PRMB`.
 

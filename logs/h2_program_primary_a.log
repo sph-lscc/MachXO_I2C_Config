@@ -1,0 +1,22 @@
+open: 0 XCF file opened successfully.
+
+set: 0 pgr_program settings updated successfully.
+run: 0 pgr_program run completed successfully.
+=== programmer.log (new lines)
+Begin of Operation : 12-10-2026 Thu 08:36:51
+Board with FTDI USB Host Chip detected.
+
+
+Frequency setting= 2727272 Hz
+Check configuration setup: Start.
+Check configuration setup: Successful (Ignored JTAG Connection Checking).
+Device1 LCMXO3LF-9400C: Erase,Program,Verify
+
+Number of Loop = 535/4500
+
+	"Verify SRAM DONE Bit"
+Execution time: 00 min : 54 sec
+Operation Done. No errors.
+Elapsed time: 00 min : 55 sec
+Operation: successful.
+End of Operation : 12-10-2026 Thu 08:37:53

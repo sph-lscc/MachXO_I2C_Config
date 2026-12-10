@@ -164,3 +164,64 @@ See [design_plan.md](design_plan.md), Section 6 (O1, closed: Feature Row over JT
   erase (2 sectors), program and verify of `lscc/golden/i2c_cfg_golden.bit` at 0x010000:
   "Operation Done. No Error", "Operation: successful", 7 s in total at 2.73 MHz; `pgr_program run`
   returned 0. H0 passed. The golden image boots only when the internal flash fails (H4, H6).
+
+## 8. Hardware test H1 (2026-12-10)
+
+- Chain files `scripts/xcf/h1_*.xcf` (FTUSB-0, TCK divider 10). Operation names from
+  `XO3LF.svp`: FLASH / Direct Programming has `Erase Only`; memory type `Advanced Security Keys
+  Programming`, access mode `Feature Rows Programming` has `Read Feature Row`, `Erase Feature Row`,
+  `Program Feature Row`, `Update Feature Row`, `Verify Feature Row`.
+- `Read Feature Row` (read-only, `logs/h1_read_feature_row_before.log`): successful, but the values
+  are not printed; the programmer wrote only IDCODE and status to `/tmp/LCMXO3LF-9400C0.bjd` on `lb`.
+- Step 1, `Erase Only` (`logs/h1_erase_flash.log`): successful, 7 s ("Number of Loop = 519/4500").
+- Step 2, `Erase Feature Row` (`logs/h1_erase_feature_row.log`): rejected at the setup check, nothing
+  done: "Failed to read the Security setup structure. The structure can be setup in Device
+  Information Dialog." The Feature Row operations need extra chain-file content (to be found
+  before H2, which needs `Program Feature Row`).
+- Step 3: board power-cycled by the user after step 1.
+- Step 4, read-only I2C checks through FT2232H channel B (`logs/h1_i2c_checks.log`): `scan` found no
+  acknowledge at any address 0x08..0x77; `idcode`, `usercode`, `status` and `featurerow` NACKed at
+  the address byte (reads `ff`). The L-ASC10 (U7) is on the same global bus and should answer too,
+  so the FTDI to SCL0/SDA0 path is the first suspect, as in `rd1046_xo3l_validation` (development
+  notes there, lines 123..151): the FSA4157 muxes U10/U11 select the FTDI only when JP10 is fitted
+  (USB_I2C_EN = 1, red LED D57 on; FPGA-EB-02004 Section 6.1, Table 6.1). Note: J10 on this board
+  is an unfitted oscillator footprint (FPGA-EB-02004 Table 4.x, OSC_IN), not the I2C jumper.
+- USB check (user request): the board's FT2232H, serial `FT_XO33CYK16`, is at USB path 3-1.3 on
+  `lb` (bus 3, device 30); the tool opened `ftdi://ftdi:2232:FT_XO33CYK16/2` (channel B).
+- **Host tool wiring error found and fixed.** FPGA-EB-02004 Figure A.3 (zoomed): BCBUS0..7 are
+  not connected (X). FTDI_SCL is BDBUS0 (R23); FTDI_SDA is BDBUS1 (R24) and BDBUS2 (R25), the
+  standard MPSSE I2C wiring. The tool (and `rd1046_xo3l_validation/scripts/xo3_i2c.py`, its
+  source, whose notes also say BCBUS0/BCBUS2) bit-banged BCBUS0/BCBUS2. The transport is now
+  pyftdi's `I2cController` on interface 2 (class `FtdiI2c`). Re-run of the checks
+  (`logs/h1_i2c_checks_2.log`): still no acknowledge at any address.
+- Idle levels, all channel B pins inputs (read-only): BDBUS7..0 = `11111100`, BCBUS = `11111111`.
+  SCL (BDBUS0) and BDBUS1 read **low**; BDBUS2 reads high although R24 and R25 both go to
+  FTDI_SDA in the schematic.
+- Likely cause: **no pull-ups on SCL0/SDA0 while the FPGA is blank.** FPGA-TN-02055: outside User
+  Mode the I/Os are high-Z with weak pull-down (lines 472, 543 of the text), and SCL/SDA need an
+  external pull-up (Section on the I2C port). The board guide lists no discrete pull-up on
+  SCL0/SDA0; with a design loaded the FPGA's own pull-ups (`PULLMODE=UP` on B12/A12) held the bus
+  high (`rd1046` JTAG SAMPLE: all high). Second point: BDBUS2 does not follow BDBUS1, so one of
+  R24/R25 may be open; pyftdi reads SDA on BDBUS2.
+
+## 9. Hardware test H2 (2026-12-10)
+
+- `scripts/xcf/h2_program_primary_a_ftusb0.xcf`, FLASH / Direct Programming / `Erase,Program,Verify`
+  of `lscc/primary_a/i2c_cfg_primary_a.jed` (`logs/h2_program_primary_a.log`): successful, 55 s,
+  ends with "Verify SRAM DONE Bit" (the device reloaded and runs the image).
+- JTAG check (`scripts/bus_connectivity.py`, adapted from rd1046 for BDBUS, read-only SAMPLE plus
+  FTDI open-drain lows; `logs/h2_bus_connectivity.log`): IDCODE 0x612BE043, **USERCODE
+  0x50524D41 (`PRMA`)**. The FPGA sees B12, A12, K1, K2 high (the image's pull-ups work).
+- I2C through the soft target (`logs/h2_i2c_checks.log`): no acknowledge at any address.
+- The FTDI side is not connected to the bus: holding BDBUS0 or BDBUS1 low changes nothing at
+  B12/A12/K1/K2. BDBUS0 and BDBUS1 read low and BDBUS2 reads high in every state, while the bus
+  at the FPGA is high. Open: where the FTDI_SCL/FTDI_SDA path is broken (R23..R25, TP1/TP2, the
+  FSA4157 U10/U11 B1 side, USB_I2C_EN) or whether this board's FT2232H channel B uses other pins.
+- TP1 (FTDI_SCL) and TP2 (FTDI_SDA) measure about 3.3 V (user): the FSA4157 muxes connect them to
+  the pulled-up bus.
+- Pin map (`scripts/ftdi_pin_map.py`, `logs/h2_ftdi_pin_map.log`): each of BDBUS0..7 and
+  BCBUS0..7 held low for 20 ms while JTAG SAMPLE reads B12/A12/K1/K2. Every pin reads back its own
+  low (the FTDI drives), but **no pin pulls any bus ball low**. BDBUS0/BDBUS1 read low even when
+  released, although TP1/TP2 are at 3.3 V. Conclusion: no FT2232H channel B pin is connected to
+  TP1/TP2 on this board; R23/R24/R25 (0 ohm) are probably not fitted. The FTDI I2C path cannot be
+  used without a board change.

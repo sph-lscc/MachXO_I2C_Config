@@ -1,0 +1,16 @@
+IDCODE 0x612BE043 (expected 0x612BE043): OK
+USERCODE 0x50524D41 (PRMA)
+released        FTDI SCL=0 SDA(B1)=0 SDA(B2)=1  FPGA: B12=1  A12=1  K1=1  K2=1
+SCL low         FTDI SCL=0 SDA(B1)=0 SDA(B2)=1  FPGA: B12=1  A12=1  K1=1  K2=1
+SDA low         FTDI SCL=0 SDA(B1)=0 SDA(B2)=1  FPGA: B12=1  A12=1  K1=1  K2=1
+released again  FTDI SCL=0 SDA(B1)=0 SDA(B2)=1  FPGA: B12=1  A12=1  K1=1  K2=1
+cells changed vs released, SCL low: none
+cells changed vs released, SDA low: [89]
+cells changed vs released, released again: [89]
+PASS  lines idle high at FPGA (pull-ups)
+FAIL  SCL low reaches B12 and K1
+PASS  SCL low leaves A12/K2 high
+FAIL  SDA low reaches A12 and K2
+PASS  SDA low leaves B12/K1 high
+PASS  lines released again
+RESULT: FAIL

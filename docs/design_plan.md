@@ -40,6 +40,7 @@ Follow-up answers (2026-12-07):
 | 2026-12-07 | JP10 not yet installed; proceed with everything that does not need the I2C bus | User; superseded 2026-12-09 |
 | 2026-12-09 | O1 option (b): the configuration flash is programmed over I2C, the Feature Row once over JTAG. The host tool never writes the Feature Row (erase is CFG only, `0xE4`/`0xF8` never sent) | User |
 | 2026-12-09 | JP10 is installed; the I2C tests H1 to H6 may run | User |
+| 2026-12-10 | No pull-up resistors can be fitted to SCL0/SDA0. A blank device leaves the bus without pull-ups (weak pull-downs only), so the hardened I2C port cannot be used on this board: use JTAG where necessary. The primary image (CFG and Feature Row) is programmed over JTAG; I2C tests start once an image (with `PULLMODE=UP` on B12/A12) runs | User |
 
 ## 4. Architecture
 
@@ -70,8 +71,8 @@ D8 blinks in every image.
 | S1 | RTL simulation: soft target at 100 and 400 kHz against an EFB WISHBONE model; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH | - | Passed |
 | B1 | Diamond build of the three images, timing met | - | Passed |
 | H0 | JTAG: IDCODE, program golden into SPI flash at 0x010000 | JTAG, JP8 (Flash CS) | Passed 2026-12-09 (IDCODE 0x612BE043; erase, program, verify of the golden image; `scripts/xcf/golden_spi_ftusb0.xcf`) |
-| H1 | Bus scan and IDCODE through the hardened port on a blank device | JP10 | To do |
-| H2 | Program `primary_a` CFG through the hardened port (0x40) with `--verify`, no REFRESH; program the Feature Row of `primary_a` over JTAG; then REFRESH and read USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
+| H1 | Bus scan and IDCODE through the hardened port on a blank device | JP10, external pull-ups | Not possible on this board (2026-12-10): no pull-ups on SCL0/SDA0 while blank; replaced by JTAG (decision 2026-12-10) |
+| H2 | Program `primary_a` (CFG and Feature Row) over JTAG, `Erase,Program,Verify`; power cycle; then through the soft target: bus scan (0x40), IDCODE, USERCODE `PRMA`, Feature Row read | JTAG, JP10 | To do |
 | H3 | Program `primary_b` through the soft target (0x40, same tool), REFRESH, USERCODE `PRMB` | JP10 | To do |
 | H4 | Erase CFG through the soft target, REFRESH: golden boots (`GLD1`) | JP10 | To do |
 | H5 | From the golden image, program `primary_a` through the soft target | JP10 | To do |
@@ -98,3 +99,14 @@ D8 blinks in every image.
   materials).
 - **O3** Behaviour of the real WISHBONE configuration interface for page reads and busy timing
   (the simulation model is behavioural); confirmed by H3 and H5.
+
+## 7. Close of the MachXO3 work (2026-12-10)
+
+- H0 passed (golden image in SPI flash). H2 programming over JTAG passed (`primary_a` runs,
+  USERCODE `PRMA`).
+- The I2C tests cannot run on this board: R23, R24 and R25 (FT2232H channel B to FTDI_SCL /
+  FTDI_SDA) are not fitted (confirmed by the user), so the board's USB I2C path does not exist,
+  and no pull-ups can be added for a blank device. Evidence: `docs/development_notes.md`
+  Sections 8 and 9, `logs/h1_*`, `logs/h2_*`.
+- Decision (user): the project continues on the MachXO4 Development Board, branch `machxo4`.
+  This state is tagged `machxo3-final`.

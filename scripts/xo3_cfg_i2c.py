@@ -4,12 +4,12 @@
 Both targets accept the same commands (FPGA-TN-02055 Table 8.3), so every operation here is the
 same byte sequence for either; only --addr differs (both are 0x40 in this design, approved).
 
-Transport: FT2232H channel B on the MachXO3-9400 Development Board (FPGA-EB-02004). FTDI_SCL is
-BCBUS0 and FTDI_SDA is BCBUS2, connected to the global I2C bus SCL0/SDA0 only when jumper JP10 is
-installed. pyftdi's I2C controller uses ADBUS0..2, so this tool bit-bangs the high byte with MPSSE
-SET_BITS_HIGH / GET_BITS_HIGH, open drain (a line is released for 1, driven low for 0). The
-bit-bang class is taken from rd1046_xo3l_validation/scripts/xo3_i2c.py. Clock stretching is not
-supported (neither target stretches).
+Transport: FT2232H channel B on the MachXO3-9400 Development Board (FPGA-EB-02004, Figure A.3).
+FTDI_SCL is BDBUS0 and FTDI_SDA is BDBUS1/BDBUS2 (the standard MPSSE I2C wiring), connected to the
+global I2C bus SCL0/SDA0 only when jumper JP10 is installed (red LED D57 on). The tool uses pyftdi's
+I2cController on interface 2. (Corrected 2026-12-10: an earlier version bit-banged BCBUS0/BCBUS2,
+which are not connected on this board.) Clock stretching is not supported (neither target
+stretches).
 
 Commands
   scan                          address probe 0x08..0x77 (read one byte with NACK; writes nothing)
@@ -40,96 +40,50 @@ import sys
 import time
 
 IDCODE_XO3LF_9400 = 0x612BE043
-SCL = 0x01  # BCBUS0
-SDA = 0x04  # BCBUS2
 
 
 # ----------------------------------------------------------------------------------------------
 # Transports
 # ----------------------------------------------------------------------------------------------
-class BitBangI2c:
-    """Open-drain I2C on the FT2232H high byte (BCBUS0 = SCL, BCBUS2 = SDA)."""
+class FtdiI2c:
+    """I2C master on FT2232H channel B, low byte, with pyftdi's I2cController.
+
+    Board wiring (FPGA-EB-02004 Figure A.3): FTDI_SCL = BDBUS0 (R23), FTDI_SDA = BDBUS1 (R24) and
+    BDBUS2 (R25). This is the standard MPSSE I2C wiring (SCL, SDA out, SDA in), so the pyftdi
+    controller is used as is. BCBUS0..7 are not connected on this board.
+    """
 
     def __init__(self, url: str, khz: float):
-        from pyftdi.ftdi import Ftdi  # imported here so --dry-run works without pyftdi
-        self.F = Ftdi
-        self.ftdi = Ftdi()
-        self.ftdi.open_mpsse_from_url(url, direction=0x00, initial=0x00, frequency=1e6)
-        self.ftdi.write_data(bytes([Ftdi.SET_BITS_HIGH, 0x00, 0x00]))  # release both lines
-        self.q = max(1, int(round(1000.0 / khz / 4)))  # quarter period in 1 MHz MPSSE clocks
-        self.cmd = bytearray()
-        self.nread = 0
+        from pyftdi.i2c import I2cController, I2cNackError  # here so --dry-run needs no pyftdi
+        self.Nack = I2cNackError
+        self.ctrl = I2cController()
+        self.ctrl.configure(url, frequency=khz * 1e3)
+        self.ports = {}
 
-    def _set(self, scl: int, sda: int):
-        drive = (0 if scl else SCL) | (0 if sda else SDA)
-        self.cmd += bytes([self.F.SET_BITS_HIGH, 0x00, drive])
-        n = self.q - 1
-        while n >= 0:
-            k = min(n, 7)
-            self.cmd += bytes([self.F.CLK_BITS_NO_DATA, k])
-            n -= k + 1
-
-    def _sample(self):
-        self.cmd += bytes([self.F.GET_BITS_HIGH])
-        self.nread += 1
-
-    def _flush(self) -> bytes:
-        self.cmd += bytes([self.F.SEND_IMMEDIATE])
-        self.ftdi.write_data(bytes(self.cmd))
-        data = self.ftdi.read_data_bytes(self.nread, attempt=50) if self.nread else b""
-        if len(data) != self.nread:
-            raise IOError(f"expected {self.nread} bytes from MPSSE, got {len(data)}")
-        self.cmd.clear()
-        self.nread = 0
-        return bytes(data)
-
-    def _start(self):
-        self._set(1, 1); self._set(1, 0); self._set(0, 0)
-
-    def _rstart(self):
-        self._set(0, 1); self._set(1, 1); self._set(1, 0); self._set(0, 0)
-
-    def _stop(self):
-        self._set(0, 0); self._set(1, 0); self._set(1, 1)
-
-    def _wbyte(self, b: int):
-        for i in range(7, -1, -1):
-            bit = (b >> i) & 1
-            self._set(0, bit); self._set(1, bit); self._set(1, bit); self._set(0, bit)
-        self._set(0, 1); self._set(1, 1); self._sample(); self._set(1, 1); self._set(0, 1)
-
-    def _rbyte(self, ack: bool):
-        for _ in range(8):
-            self._set(0, 1); self._set(1, 1); self._sample(); self._set(1, 1); self._set(0, 1)
-        a = 0 if ack else 1
-        self._set(0, a); self._set(1, a); self._set(1, a); self._set(0, a); self._set(0, 1)
+    def _port(self, addr: int):
+        if addr not in self.ports:
+            self.ports[addr] = self.ctrl.get_port(addr)
+        return self.ports[addr]
 
     def transfer(self, addr: int, wr: bytes, nrd: int = 0):
-        """START addr+W wr... [Sr addr+R rd...] STOP. Returns (acks, data)."""
-        self._start()
-        self._wbyte(addr << 1)
-        for b in wr:
-            self._wbyte(b)
-        if nrd:
-            self._rstart()
-            self._wbyte((addr << 1) | 1)
-            for i in range(nrd):
-                self._rbyte(ack=i < nrd - 1)
-        self._stop()
-        s = self._flush()
-        nack = 1 + len(wr) + (1 if nrd else 0)
-        acks = [not (x & SDA) for x in s[:nack]]
-        bits = s[nack:]
-        data = bytes(
-            sum(((1 if bits[8 * i + j] & SDA else 0) << (7 - j)) for j in range(8)) for i in range(nrd)
-        )
-        return acks, data
+        """START addr+W wr... [Sr addr+R rd...] STOP. Returns (acks, data); acks is [False] on NACK."""
+        port = self._port(addr)
+        try:
+            if nrd:
+                data = port.exchange(wr, nrd) if wr else port.read(nrd)
+            else:
+                port.write(wr)
+                data = b""
+        except self.Nack:
+            return [False], bytes([0xFF] * nrd)
+        return [True], bytes(data)
+
+    def probe(self, addr: int) -> bool:
+        """Address-only read probe (reads one byte, NACKs it, STOP). Writes nothing."""
+        return self.ctrl.poll(addr, write=False)
 
     def close(self):
-        try:
-            self.ftdi.write_data(bytes([self.F.SET_BITS_HIGH, 0x00, 0x00]))
-        finally:
-            self.ftdi.close()
+        self.ctrl.close()
 
 
 class DryRun:
@@ -302,19 +256,11 @@ def program(x: Xo3Cfg, jed: Jedec, do_verify: bool):
 
 
 def scan(bus):
-    """Address-only probe: START, addr+R, read one byte with NACK, STOP. Writes nothing."""
+    """Address-only read probes 0x08..0x77 (one byte read and NACKed). Writes nothing."""
     if isinstance(bus, DryRun):
         print("scan: not available in a dry run")
         return
-    found = []
-    for a in range(0x08, 0x78):
-        bus._start(); bus._wbyte((a << 1) | 1); bus._set(0, 1)
-        s = bus._flush()
-        if not (s[0] & SDA):
-            bus._rbyte(ack=False)
-        bus._stop(); bus._flush()
-        if not (s[0] & SDA):
-            found.append(a)
+    found = [a for a in range(0x08, 0x78) if bus.probe(a)]
     print("acknowledged:", " ".join(f"0x{a:02X}" for a in found) or "none")
 
 
@@ -336,7 +282,7 @@ def main() -> int:
     p.add_argument("--jed", required=True)
     a = ap.parse_args()
 
-    bus = DryRun() if a.dry_run else BitBangI2c(a.url, a.khz)
+    bus = DryRun() if a.dry_run else FtdiI2c(a.url, a.khz)
     log = open(a.log, "w") if a.log else None
     x = Xo3Cfg(bus, a.addr, log, a.dry_run)
     rc = 0

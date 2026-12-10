@@ -1,0 +1,17 @@
+open: 0 XCF file opened successfully.
+
+set: 0 pgr_program settings updated successfully.
+ERROR: pgr_program failed.
+run: 1 
+=== programmer.log (new lines)
+Begin of Operation : 12-10-2026 Thu 08:26:00
+Board with FTDI USB Host Chip detected.
+
+
+Frequency setting= 2727272 Hz
+Check configuration setup: Start.
+Device1 LCMXO3LF-9400C: Failed to read the Security setup structure.
+The structure can be setup in Device Information Dialog.
+
+Check configuration setup: Unsuccessful.
+End of Operation : 12-10-2026 Thu 08:26:03
