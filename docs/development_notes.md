@@ -344,7 +344,7 @@ booted from internal flash), BSE error code 0. The dual-boot fallback to the gol
 flash at 0x010000 works, triggered by REFRESH. `describe_status` in the tool now decodes SDM_EN,
 primary_fail and BSE. T5 passed.
 
-### T6: primary_a from the golden image (2026-12-10): step 1 passed
+### T6: primary_a from the golden image (2026-12-10): passed
 
 Step 1 (user: "proceed"), golden running (USERCODE `GLD1`): `xo4_cfg_i2c.py program --jed
 lscc/primary_a/i2c_cfg_primary_a.jed --verify` through the golden image's soft target
@@ -353,5 +353,10 @@ lscc/primary_a/i2c_cfg_primary_a.jed --verify` through the golden image's soft t
 erase status 0x00600E09; 2248 pages in 79.0 s; read-back 0 different; final status 0x00680F09
 (DONE = 1, fail = 0, SDM EN = 1 again, SPIm Fail 1 still set from the last boot); 9180
 transactions; exit code 0. USERCODE still `GLD1` until the reload.
+
+Step 2, REFRESH through the golden image's soft target (user: "proceed")
+([`logs/t6_refresh.log`](../logs/t6_refresh.log)): first USERCODE poll after 300 ms: **`PRMA`**;
+status 0x00080100 (DONE = 1, SDM EN = 1, SPIm Fail 1 = 0, BSE 0); JTAG USERCODE 0x50524D41;
+SCL/SDA idle high. Recovery from the golden image works. T6 passed.
 
 T7 not run yet (design plan Section 5).
