@@ -228,7 +228,7 @@ def program(x: Xo4Cfg, jed: Jedec, do_verify: bool):
     same, _, _ = compare_feature_row(x, jed)
     if not same:
         print("note: Feature Row differs from the JEDEC file; it is not written over I2C. "
-              "Program it over JTAG (design plan O1).")
+              "Program it over JTAG (design plan D3, O3).")
     erase = 0x04                                              # CFG only, never the Feature Row
     x.cmd(0x0E, erase, 0x00, 0x00)
     x.wait_busy("erase", timeout=60)
