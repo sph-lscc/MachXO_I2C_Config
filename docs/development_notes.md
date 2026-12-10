@@ -153,4 +153,20 @@ ftdi://ftdi:2232:3:1b/2` ([`logs/t0_bus_connectivity.log`](../logs/t0_bus_connec
 - Other boundary cells that changed (81, 89, 97, 99, 107 apart from the bus pins) belong to the
   running design and are not bus pins.
 
-T1..T7 not run yet (design plan Section 5).
+### T1: golden image to SPI flash (2026-12-10): passed
+
+User approval: "Proceed". `radiant_device_detect` (read-only): the MachXO4 board is `FTUSB-2`
+(IDCODE 0x712BE043); `FTUSB-0` is another board (0x310F1043). Chain file
+[`scripts/xcf/t1_golden_spi.xcf`](../scripts/xcf/t1_golden_spi.xcf): `JTAG2SPI`, FPGA loader
+`Enable SPI` (SRAM, Direct Programming), flash WinBond W25Q64JV, 8-pin SOIC (JEDEC ID 0x16,
+programmer database `ispVM_008.xdf`), `Erase,Program,Verify`, `i2c_cfg_golden.bit` (36341 bytes)
+at 0x00010000, EndAddress 0x0002FFFF (two 64 KB sectors), TCK divider 10 (2.73 MHz). Run on `lb`:
+`programmerc scripts/xcf/run_xcf.tcl scripts/xcf/t1_golden_spi.xcf FTUSB-2`
+([`logs/t1_program_golden.log`](../logs/t1_program_golden.log)): open/set/run all 0,
+`JTAG Chain Verification. No Errors`, flash ID check, erase, program, verify, `Operation:
+successful.` (6 s).
+
+Note: `Enable SPI` loads the SPI loader into SRAM, replacing the running design until the next
+power cycle or refresh. The internal flash and the Feature Row were not changed.
+
+T2..T7 not run yet (design plan Section 5).

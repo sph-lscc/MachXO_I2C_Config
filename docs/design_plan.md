@@ -129,7 +129,7 @@ would have needed a hardware test.
 | S2 | EFB WISHBONE cycle length with the Lattice EFB model (O4) | - | **Passed** 2026-12-10 |
 | B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** 2026-12-10 |
 | T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | **Passed** 2026-12-10 |
-| T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | To do |
+| T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** 2026-12-10 |
 | T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | To do |
 | T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
 | T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | To do |
