@@ -169,7 +169,7 @@ successful.` (6 s).
 Note: `Enable SPI` loads the SPI loader into SRAM, replacing the running design until the next
 power cycle or refresh. The internal flash and the Feature Row were not changed.
 
-### T2: erase to a blank device (2026-12-10): erase done; hardened I2C port holds SCL low
+### T2: erase to a blank device (2026-12-10): passed (after a host tool fix)
 
 User approval: "proceeed". The programmer algorithm `XO4LF.svp` (Programmer 2026.1.1,
 `data/vmdata/database/MachNG`) implements `Erase Only` as `DIRECT_FLASH_ERASE`: JTAG ISC_ERASE
@@ -220,5 +220,23 @@ After the power cycle (user: "Board power cycled, run the I2C checks"):
   `lines`; then `usercode`, `status`, `featurerow`, each followed by `lines`. If SCL is held low
   again after a valid command, the FT2232H cannot be the master for the hardened port (no clock
   stretching), which is a test-setup limitation to resolve before T3.
+
+Second power cycle (user: "Done"); the FT2232H is now at USB address 3:20
+(`ftdi://ftdi:2232:3:20/1` and `/2`). Read-only checks with the fixed tool, `lines` after each
+([`logs/t2_i2c_checks_3.log`](../logs/t2_i2c_checks_3.log)):
+- `lines` before any traffic: SCL = 1, SDA = 1; `bus_connectivity.py`: `RESULT: PASS`.
+- `idcode` (first transaction, E0 00 00 00 then read): **0x712BE043**; `usercode` 0x00000000;
+  `status` 0x00000000 (DONE 0, busy 0, fail 0); `featurerow`: Feature Row `00000000ffffffff`,
+  FEABITS `ffff`. SCL and SDA idle high after every command: the target does not hold SCL after
+  a valid command, so the FT2232H master is adequate for the hardened port.
+- `scan` with write probes: acknowledges 0x40, 0x41, 0x43 and 0x60, and SCL stays high; IDCODE
+  answers again after it. 0x40..0x43 are the EFB targets of FPGA-TN-02393 Table 6.5 (0x42, the
+  user-mode secondary controller, does not answer on the blank device). 0x60 is another device
+  on the global bus, probably the ASC device (U7) connected to SCL0/SDA0 through R97/R98; the
+  board guide does not give its address. It does not overlap the 0x40..0x43 range.
+- The JTAG reads of the Feature Row and status returned 0 earlier because they were sent without
+  ISC_ENABLE; the I2C values above are the valid ones.
+- Conclusion: T2 passed. The earlier failures were caused by the read probe of the old `scan`
+  (O8 closed).
 
 T3..T7 not run yet (design plan Section 5).
