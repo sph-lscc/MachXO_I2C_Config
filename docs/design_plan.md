@@ -57,10 +57,12 @@ Block diagram: [i2c_cfg_setup.svg](i2c_cfg_setup.svg).
 
 - `I2C2WB_bridge.v` from FPGA-RD-02190, unchanged except the simulation-only `#100` delays
   removed. WISHBONE clock 26.6 MHz: at least 16 x SCL for 400 kHz (the bridge's limit is 1 MHz).
-- The bridge assumes every EFB access completes in two clocks (it ignores `wb_ack`). Checked
-  against the Lattice lfmxo4 EFB simulation model (S2): every configuration-register access is
-  acknowledged on the second edge, and only there (an acknowledge on the first edge would give
-  two accesses per strobe; O9).
+- The bridge holds every EFB access for two clocks and ignores `wb_ack`. `wb_one_access`
+  (O9) sits between the bridge and the EFB: one EFB access per bridge strobe (the EFB strobe ends
+  at the acknowledge), read data held for the bridge, and a sticky error flag (XLED7 blinks
+  8 times faster) when an access is not acknowledged within the two clocks. The REFRESH lockout
+  counts writes on the adapter's completion signal. The Lattice lfmxo4 EFB simulation model
+  acknowledges on the second edge (S2).
 - REFRESH lockout (D7): the core watches the acknowledged WISHBONE writes. When a frame whose
   first byte is 0x79 is closed (0x70 <= 0x00), it sets `bridge_enable = 0` (SCL/SDA masked, SDA
   released): the target NACKs and makes no configuration access. The refresh reconfigures the
@@ -103,7 +105,7 @@ would have to move to other pins, but the I2C pins must stay the same for the FT
 | Id | Test | Needs | Result (2026-12-10) |
 | :-- | :-- | :-- | :-- |
 | S1 | RTL simulation: soft target at 100 and 400 kHz; IDCODE, address filter, USERCODE, full transparent update, single-page read-back, Feature Row read, REFRESH and REFRESH lockout | - | **Passed** |
-| S2 | EFB WISHBONE cycle length with the Lattice EFB model; fails on an ack on the first edge, no ack by the second, or an ack after STB (O9) | - | **Passed** (ack on the second edge only) |
+| S2 | Bridge timing through `wb_one_access` (O9): Lattice EFB model; slaves with ack after 1, 2, 3 clocks (one access per strobe and correct data for 1 and 2, error flag for 3); negative control without the adapter must show double accesses | - | **Passed** (EFB ack on the second edge) |
 | B1 | Radiant build of the three images; `validate_topology` and `validate_timing` pass | - | **Passed** |
 | T0 | Read-only: JTAG IDCODE; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | **Passed** |
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** |
@@ -123,43 +125,37 @@ Hardware writes (T1..T7) were run only after confirmation, one step at a time.
   issue, user 2026-12-10). Radiant 2026.1.1 returns 0x012B2043 instead of 0x712BE043, so S2 does
   not check the value. A fix is scheduled, but the release is not known: re-run S2 with each new
   Radiant release and, once the model returns 0x712BE043, make `tb_efb_ack` require it.
-- O9 (to address on a later visit, noted 2026-12-10): the bridge's fixed two-clock WISHBONE
-  access depends on the EFB acknowledging in the second clock. That holds for `efb_cfg` here
-  (O4 closed), but it is not checked by the design.
+- O9 (noted 2026-12-10; fix on branch `fix/wb_single_access`, hardware retest pending): the
+  bridge's fixed two-clock WISHBONE access depended on the EFB acknowledging in the second clock.
+  That holds for `efb_cfg` here (O4 closed), but the design did not check it.
   - Found in the Nokia PTM3 project (branch `feature/i2c_target`, `docs/i2c_target_plan.md`,
     Section 3 item 2). There the same bridge reaches `EFB_INTF` (UFM enabled) at 8 MHz through a
     WISHBONE crossbar. The simulation model acknowledged in the **first** clock, so every access
     happened twice: TXDR bytes were written twice, RXDR bytes were read twice, and IDCODE read
     as `2b6043ff`.
   - Not yet known whether the UFM set-up or the 8 MHz clock causes the faster acknowledge.
-  - The REFRESH lockout in `i2c_cfg_core.sv` (`wb_wr_done`) relies on the same assumption.
-  - Not a fault of this design as built: S2 shows the acknowledge on the second edge, and the
-    hardware tests read IDCODE and USERCODE correctly and programmed through the soft target,
+  - Not a fault of the design as first built: S2 showed the acknowledge on the second edge, and
+    the hardware tests read IDCODE and USERCODE correctly and programmed through the soft target,
     which double accesses would have corrupted.
-  - Interim step, done 2026-12-10: `tb_efb_ack` (S2) now also fails on an acknowledge on the
-    first edge (the double-access case, which it previously accepted) and on an acknowledge after
-    STB is released; re-run passed. S2 is re-run with each Radiant release (O7), so a change in
-    the EFB model's acknowledge timing is caught there.
-  - Do the fix below when the EFB set-up or the WISHBONE clock of this design changes, when the
-    PTM3 adapter is final (one shared file), or before the next release.
-  - Suggested fix:
-    1. Leave `I2C2WB_bridge.v` (FPGA-RD-02190) unchanged.
-    2. Add a module, for example `src/rtl/wb_one_access.sv`, between `u_bridge` and `u_efb`. It
-       passes exactly one access per bridge strobe, holds the read data until the strobe ends,
-       and sets a sticky error if a strobe ends without an acknowledge. Take `wb_wr_done` from
-       its output. The PTM3 adapter in `src/i2c_cfg_target/i2c_cfg_target.sv` is a working
-       version; afterwards both projects should share the one file.
-    3. Extend `tb_efb_ack` with a behavioural slave with an acknowledge delay of 1, 2 and
-       3 clocks. Check one access per strobe and correct read data for each; the error flag
-       must stay low for 1 and 2 clocks and be set for 3. Re-run `sim/rtl` and `sim/efb_ack`.
-       Bring the error flag to a visible output (for example an LED), so it can be seen on the
-       board.
-       Optional: run `efb_cfg` at 8 MHz to find the cause.
-    4. Rebuild the three images, check timing and topology, and repeat T1, T5, T6 and T7 on the
-       board (each hardware step confirmed first). T6 (full program through the soft target,
-       USERCODE check) exercises the changed access path most completely.
-    5. Work on a branch (for example `fix/wb_single_access`) and record the change in
-       `docs/development_notes.md` and in the comments that say the acknowledge is not needed.
+  - Decision (user, 2026-12-10): the project stays self-contained; the adapter is written from
+    scratch in this repository, not shared with another project.
+  - Done (2026-12-10):
+    1. `I2C2WB_bridge.v` (FPGA-RD-02190) unchanged.
+    2. `src/rtl/wb_one_access.sv` between `u_bridge` and `u_efb`: one EFB access per bridge
+       strobe, read data held, sticky error flag when a strobe ends without an acknowledge. The
+       REFRESH lockout counts writes on its completion signal (`efb_done`). The error flag makes
+       XLED7 blink 8 times faster.
+    3. `tb_efb_ack` (S2): Lattice EFB model through the adapter, behavioural slaves with an
+       acknowledge after 1, 2 and 3 clocks, and a negative control without the adapter (it shows
+       the doubled writes and the reads A1 A3 A5 of the PTM3 failure). `sim/rtl` (S1) and
+       `sim/efb_ack` (S2) passed.
+  - To do:
+    4. Rebuild the three images, check timing and topology.
+    5. Repeat T1, T5, T6 and T7 on the board (each hardware step confirmed first). T6 (full
+       program through the soft target, USERCODE check) exercises the changed access path most
+       completely. Check that XLED7 blinks at the normal rate (error flag low).
+    6. Merge the branch into `main`, close O9, update `INDEX.md`.
+  - Optional: run `efb_cfg` at 8 MHz to find the cause of the early acknowledge.
 
 Closed 2026-12-10:
 - O1: JP8 and JP10 installed (user).

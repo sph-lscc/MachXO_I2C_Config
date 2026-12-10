@@ -37,7 +37,7 @@ All tests passed on 2026-12-10. Details and logs: [`docs/development_notes.md`](
 | Id | Test | Result |
 | :-- | :-- | :-- |
 | S1 | RTL simulation of the soft target with a behavioural EFB model, 100 and 400 kHz: IDCODE, address filter, USERCODE, erase, program, single-page read-back, DONE, REFRESH and REFRESH lockout | `TEST PASSED` |
-| S2 | Lattice EFB simulation model driven with the bridge's WISHBONE timing (the bridge does not wait for `ack`) | Every access acknowledged on the second clock; `TEST PASSED` |
+| S2 | Bridge WISHBONE timing through `wb_one_access`: Lattice EFB simulation model, and slaves that acknowledge after 1, 2 and 3 clocks; negative control without the adapter | One access per strobe, correct data, error flag only for 3 clocks; double accesses detected without the adapter; `TEST PASSED` |
 | B1 | Radiant build of the three images | Timing met (setup and hold score 0), 100 % constraint coverage; 136 registers, 171 LUT4 |
 | T0 | Read-only: JTAG IDCODE; the FTDI I2C lines reach B12/A12 (JTAG boundary-scan SAMPLE) | IDCODE 0x712BE043; bus path proven |
 | T1 | Golden image into the SPI flash at 0x010000 over JTAG | Programmed and verified |
@@ -82,8 +82,12 @@ Programming the configuration flash takes about 80 s at 100 kHz, through either 
     - STOP closes the frame (0x70 = 0x00);
     - a repeated START keeps the frame open, which gives the hardened port's
       "command, repeated START, read" format.
-  - The bridge holds each WISHBONE access for two clocks and does not wait for `ack`. The EFB
-    acknowledges every configuration-register access on the second clock (test S2).
+  - The bridge holds each WISHBONE access for two clocks and does not wait for `ack`.
+    `wb_one_access` (between the bridge and the EFB) makes each of these exactly one EFB access:
+    it ends the EFB strobe at the acknowledge, holds the read data, and sets a sticky error flag
+    if an access is not acknowledged within the two clocks. The EFB acknowledges on the second
+    clock (test S2); without the adapter, an acknowledge on the first clock would write or read
+    every byte twice.
   - Clock: the internal oscillator OSCH at 26.60 MHz. The bridge needs at least 16 times the SCL
     rate.
 - **Reload by REFRESH** (`79 00 00`), not by the PROGRAMN pin (`SDM_PORT=DISABLE`).
@@ -116,7 +120,8 @@ Programming the configuration flash takes about 80 s at 100 kHz, through either 
 | `primary_a` | `i2c_cfg_primary_a` | internal configuration flash (`.jed`, 2248 pages) | `PRMA` (0x50524D41) | XLED0 on |
 | `primary_b` | `i2c_cfg_primary_b` | internal configuration flash (`.jed`, 2247 pages) | `PRMB` (0x50524D42) | XLED0, XLED1 on |
 
-XLED7 blinks in every image. The host reads the USERCODE (command 0xC0) to see which image is
+XLED7 blinks in every image (about 0.6 s per half period); it blinks 8 times faster if the
+WISHBONE error flag is set. The host reads the USERCODE (command 0xC0) to see which image is
 running.
 
 ### Host programming tool
@@ -153,15 +158,16 @@ its bus address changes after a re-plug or power cycle).
 
 | Type | Path | Content |
 | :-- | :-- | :-- |
-| RTL | [`src/rtl/i2c_cfg_core.sv`](src/rtl/i2c_cfg_core.sv) | Oscillator, power-on reset, bridge, EFB, REFRESH lockout, LEDs |
+| RTL | [`src/rtl/i2c_cfg_core.sv`](src/rtl/i2c_cfg_core.sv) | Oscillator, power-on reset, bridge, adapter, EFB, REFRESH lockout, LEDs |
 | RTL | [`src/rtl/i2c_cfg_golden.sv`](src/rtl/i2c_cfg_golden.sv), [`i2c_cfg_primary_a.sv`](src/rtl/i2c_cfg_primary_a.sv), [`i2c_cfg_primary_b.sv`](src/rtl/i2c_cfg_primary_b.sv) | Top level of each image |
 | RTL | [`src/rtl/I2C2WB_bridge.v`](src/rtl/I2C2WB_bridge.v) | FPGA-RD-02190 bridge; only change: the four simulation-only `#100` delays removed |
+| RTL | [`src/rtl/wb_one_access.sv`](src/rtl/wb_one_access.sv) | One EFB access per bridge strobe, read data hold, error flag |
 | IP | [`src/ip/efb_cfg/`](src/ip/efb_cfg/) | `lscc_efb` 1.3.0, WISHBONE configuration interface, 26.6 MHz ([`efb_cfg.cfg`](src/ip/efb_cfg/efb_cfg.cfg)) |
 | Constraint | [`src/cst/golden.pdc`](src/cst/golden.pdc), [`primary_a.pdc`](src/cst/primary_a.pdc), [`primary_b.pdc`](src/cst/primary_b.pdc) | sysCONFIG, USERCODE, pins (identical except USERCODE) |
 | Constraint | [`src/cst/i2c_cfg.sdc`](src/cst/i2c_cfg.sdc) | Oscillator clock, false paths for the asynchronous I/O |
 | Testbench | [`src/tb/tb_i2c_cfg.sv`](src/tb/tb_i2c_cfg.sv) | Self-checking testbench (host sequence at 100 and 400 kHz) |
 | Testbench | [`src/tb/cfg_wb_model.sv`](src/tb/cfg_wb_model.sv) | Behavioural model of the EFB configuration interface |
-| Testbench | [`src/tb/tb_efb_ack.sv`](src/tb/tb_efb_ack.sv) | Lattice EFB model driven with the bridge's WISHBONE timing |
+| Testbench | [`src/tb/tb_efb_ack.sv`](src/tb/tb_efb_ack.sv) | Bridge WISHBONE timing through `wb_one_access`: Lattice EFB model, slaves with acknowledge delay 1..3, negative control |
 | Implementation | [`lscc/i2c_cfg.rdf`](lscc/i2c_cfg.rdf), [`lscc/i2c_cfg1.sty`](lscc/i2c_cfg1.sty) | Radiant project with three implementations, strategy |
 | Simulation | [`sim/rtl_filelist.f`](sim/rtl_filelist.f), [`sim/efb_ack_filelist.f`](sim/efb_ack_filelist.f) | Questa file lists |
 | Script | [`scripts/create_project.tcl`](scripts/create_project.tcl) | Creates the Radiant project |

@@ -62,6 +62,18 @@ Requirement, decisions and test plan: [design_plan.md](design_plan.md). Test set
   - MT246 "Blackbox EFB is missing a user supplied timing model".
   - I2C2WB_bridge.v line 278: 9-bit expression truncated to 8 (FPGA-RD-02190 code, unchanged).
 
+### Rebuild with `wb_one_access` (2026-12-10, design plan O9)
+
+Same command ([`logs/build_all.log`](../logs/build_all.log)), branch `fix/wb_single_access`:
+
+- All three implementations: setup and hold 0 failing endpoints at every corner (worst setup
+  slack 24.6..25.7 ns at 37.6 ns), constraint coverage 100 %; `validate_timing` valid (it reads
+  the last-built `primary_b`; `golden` and `primary_a` checked in their own `.twr`).
+- 147 registers (+11: `done`, `m_stb_q`, `rd_q[7:0]`, `err`), 175 LUT4.
+- JEDEC: `primary_a` 2256 and `primary_b` 2260 configuration pages; golden `.bit` 36539 bytes.
+- `validate_topology` (`lscc_efb` 1.3.0 node): valid.
+- Warning set identical to the earlier build.
+
 ## 3. Simulation
 
 ### S1: RTL simulation with the behavioural EFB model
@@ -76,6 +88,8 @@ sim_filelist=.../sim/rtl_filelist.f, top=tb_i2c_cfg, skip_validate=true, clean=t
   0.6 ms): after REFRESH `refresh_lock` is set, an IDCODE frame to 0x40 is NACKed with no frame
   reaching the EFB model, and IDCODE answers again after the lockout: `T5 address NACKed, no
   access during lockout (ok)`, `T5 IDCODE after lockout = 712be043 (ok)` at both rates.
+- 2026-12-10, with `wb_one_access` between the bridge and the model (O9): `TEST PASSED`,
+  0 errors, 0 warnings; the REFRESH lockout now counts writes on the adapter's `efb_done`.
 
 ### S2: EFB WISHBONE cycle length with the Lattice EFB model
 
@@ -94,6 +108,16 @@ sim_filelist=.../sim/efb_ack_filelist.f, top=tb_efb_ack, skip_validate=true, cle
   and on an acknowledge after STB is released. Re-run: `TEST PASSED`, all 10 bridge accesses
   acknowledged on edge 2 only. The three vopt warnings (unconnected `GSR` ports) are unchanged
   from the earlier run.
+- 2026-12-10, with `wb_one_access` (O9), the test is in three parts:
+  1. EFB model behind the adapter: IDCODE identical with both timings, 20 EFB accesses for
+     20 strobes, all bridge-timing accesses acknowledged on edge 2, error flag low.
+  2. Behavioural slave behind the adapter, acknowledge after 1 clock: 6 accesses for 6 strobes,
+     writes 11 22 33, reads A0 A1 A2, error flag low; after 2 clocks: the same; after 3 clocks:
+     no access completes, error flag set.
+  3. Negative control, 1-clock slave without the adapter: 12 accesses for 6 strobes, writes
+     11 11 22 22 33 33, reads A1 A3 A5 (the failure of O9), detected by the part 2 check.
+
+  Result: `TEST PASSED`; only the three `GSR` vopt warnings.
 - The model needs `PUR_INST.PURNET` at the testbench top; `lfmxo4` has no PUR model, so the
   testbench has a stub (`tb_pur_stub`).
 - **Known tool issue, design check for future software releases (design plan O7):** the MachXO4
@@ -195,4 +219,5 @@ Notes:
 | `verify` compares the Feature Row in transparent mode; `featurerow` documented as not valid outside it | Outside configuration mode the reads return `00000000ffffffff` / `ffff` |
 | Feature Row verified over I2C, not with the Programmer | `Verify Feature Row` is refused for the LFMXO4-110HC |
 | New host tool commands `erase` and `program --stop-after` | Needed for T5 and T7 |
+| `wb_one_access` between the bridge and the EFB; REFRESH lockout counts writes on its `efb_done`; error flag on XLED7 (8 times faster blink) | Design plan O9: with an EFB that acknowledges in the first clock, the bridge's fixed two-clock strobe gave two accesses per byte |
 | `status` also decodes SDM EN, SPIm Fail 1 and the error code | To show which image booted and why (FPGA-TN-02393 Table 8.3) |
