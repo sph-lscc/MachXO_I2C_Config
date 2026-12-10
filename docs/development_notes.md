@@ -229,6 +229,8 @@ every board modification. FTDI URL `ftdi://ftdi:2232:3:20/2`, JTAG `FTUSB-2`.
 - Every byte through both new soft targets (golden and `primary_a`) arrived once: the frames,
   the read-back (0 different over 2256 pages, three times) and the USERCODE and status reads
   were all correct.
+- XLED7 blinks at the slow (normal) rate with `primary_a` running after the retest (user): the
+  `wb_one_access` error flag is low.
 - Board state at the end of the retest: `primary_a` running (internal flash), new golden image
   in SPI flash at 0x010000, Feature Row unchanged.
 
