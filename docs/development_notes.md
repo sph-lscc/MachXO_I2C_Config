@@ -239,7 +239,7 @@ Second power cycle (user: "Done"); the FT2232H is now at USB address 3:20
 - Conclusion: T2 passed. The earlier failures were caused by the read probe of the old `scan`
   (O8 closed).
 
-### T3: primary_a through the hardened I2C port (2026-12-10): step 1 passed
+### T3: primary_a through the hardened I2C port (2026-12-10): passed
 
 Step 1, CFG programming (user: "proceed"): `xo4_cfg_i2c.py --url ftdi://ftdi:2232:3:20/2 --log
 logs/t3_program_primary_a_tx.log program --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify`
@@ -299,5 +299,14 @@ Step 2, Feature Row over JTAG (user: "proceed"):
   exercises the soft target's full read path (4502 transactions).
 - Feature Row reads outside transparent mode (`featurerow` command) return the placeholder
   `00000000ffffffff` / `ffff` on both targets; only reads after `74 08 00` are valid.
+
+Step 3, REFRESH through the soft target (user: "proceed"), `xo4_cfg_i2c.py refresh`
+([`logs/t3_refresh.log`](../logs/t3_refresh.log)): USERCODE `PRMA` before; `79 00 00` sent
+without NACK; bus idle 300 ms; first USERCODE poll after the wait: `PRMA`; afterwards status
+0x00080100 (DONE = 1, fail = 0), IDCODE 0x712BE043 over I2C, the same values over JTAG; SCL/SDA
+idle high. The reloaded image is the same one, so this run cannot show that a reload took
+place; T4 shows it (USERCODE has to change from `PRMA` to `PRMB` after REFRESH).
+
+T3 passed.
 
 T4..T7 not run yet (design plan Section 5).
