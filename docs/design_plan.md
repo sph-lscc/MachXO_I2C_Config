@@ -131,7 +131,7 @@ would have needed a hardware test.
 | T0 | Read-only: JTAG IDCODE; FTDI line levels; bus level at B12/A12 (JTAG SAMPLE); FTDI pulls SCL/SDA low and B12/A12 follow | JTAG, JP10 | **Passed** 2026-12-10 |
 | T1 | Program golden into SPI flash at 0x010000 over JTAG | JP8 | **Passed** 2026-12-10 |
 | T2 | Erase internal flash and Feature Row over JTAG (blank device); I2C scan and IDCODE through the hardened port | JP10 | **Passed** 2026-12-10 (IDCODE 0x712BE043 through the hardened port, after the O8 tool fix) |
-| T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | To do |
+| T3 | Program `primary_a` CFG through the hardened port (`--verify`); Feature Row over JTAG; REFRESH; USERCODE `PRMA` through the soft target | JP10, JTAG | Step 1 (CFG through the hardened port, verified) **passed** 2026-12-10; Feature Row, REFRESH, USERCODE to do |
 | T4 | Program `primary_b` through the soft target; REFRESH; USERCODE `PRMB` | JP10 | To do |
 | T5 | Erase CFG through the soft target; REFRESH: golden boots (`GLD1`) | JP10, JP8 | To do |
 | T6 | From the golden image, program `primary_a` through the soft target | JP10 | To do |

@@ -239,4 +239,21 @@ Second power cycle (user: "Done"); the FT2232H is now at USB address 3:20
 - Conclusion: T2 passed. The earlier failures were caused by the read probe of the old `scan`
   (O8 closed).
 
-T3..T7 not run yet (design plan Section 5).
+### T3: primary_a through the hardened I2C port (2026-12-10): step 1 passed
+
+Step 1, CFG programming (user: "proceed"): `xo4_cfg_i2c.py --url ftdi://ftdi:2232:3:20/2 --log
+logs/t3_program_primary_a_tx.log program --jed lscc/primary_a/i2c_cfg_primary_a.jed --verify`
+([`logs/t3_program_primary_a.log`](../logs/t3_program_primary_a.log), transaction log
+[`logs/t3_program_primary_a_tx.log`](../logs/t3_program_primary_a_tx.log)):
+- IDCODE 0x712BE043; transparent mode; erase CFG (`0E 04 00 00`, operand 0x040000): status
+  0x00000E09 (enabled, not busy, no fail).
+- 2248 pages programmed in 79.1 s at 100 kHz (about 35 ms per page); read-back with single-page
+  reads: 2248 pages, 0 different; final status 0x00080F09 (DONE = 1, fail = 0); 9181 I2C
+  transactions; exit code 0; SCL/SDA idle high afterwards.
+- The Feature Row read in transparent mode returned `0000000000000000` / FEABITS `0000`, whereas
+  the same reads outside configuration mode (T2) returned `00000000ffffffff` / `ffff`. The values
+  read in transparent mode are taken as the valid ones. The JEDEC file has Feature Row 0 and FEABITS
+  0x0470, so the Feature Row still has to be programmed (step 2, over JTAG, O3).
+- No REFRESH sent: the device still runs nothing (blank SRAM) until step 3.
+
+T4..T7 not run yet (design plan Section 5).
