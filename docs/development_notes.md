@@ -325,4 +325,13 @@ USERCODE `PRMA` before; `79 00 00`, bus idle 300 ms; first USERCODE poll: **`PRM
 REFRESH sent through the soft target reloads the device from internal flash (decision D7), and
 that the update through the soft target works end to end. T4 passed.
 
-T5..T7 not run yet (design plan Section 5).
+### T5: erase CFG through the soft target, REFRESH to golden (2026-12-10): step 1 passed
+
+Step 1 (user: "proceed"), primary_b running: `xo4_cfg_i2c.py erase` (new command: transparent
+mode, `0E 04 00 00`, CFG only) ([`logs/t5_erase_cfg.log`](../logs/t5_erase_cfg.log)): USERCODE
+`PRMB` before; IDCODE 0x712BE043; after the erase status 0x00000E09 (busy 0, fail 0); 182
+transactions (mostly busy polls); exit code 0. Afterwards USERCODE is still `PRMB` (running
+image) and status 0x00000109 (DONE = 1 for the running image; bit 19, set at 0x00080100 before,
+is now clear, which matches an erased flash).
+
+T6..T7 not run yet (design plan Section 5).
