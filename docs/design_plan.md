@@ -144,8 +144,9 @@ Hardware writes (T1..T7) are run only after confirmation, one step at a time.
 - O1: closed 2026-12-10: JP8 and JP10 are installed (user).
 - O2: closed 2026-12-10: FPGA-EB-02073 v1.1 downloaded to `docs/` (user: "use latest document");
   it confirms the LED balls (Table 7.3) and the SCL0/SDA0 connections.
-- O3: Radiant Programmer chain file for "Program Feature Row" (needs the security setup structure
-  that a Programmer scan normally fills in).
+- O3: closed 2026-12-10: memory type `Advanced Security Keys Programming`, access mode
+  `Feature Rows Programming`, operation `Program Feature Row` (`scripts/xcf/t3_*_feature_row.xcf`);
+  `Read Feature Row` with the same structure ran without errors, no scan-filled setup needed.
 - O4: closed 2026-12-10 (S2): ack on the second edge for every access.
 - O5: closed 2026-12-10: BSDL FPGA-MD-02108 v1.0 (`LFMXO4_110HC_CABGA484.bsm`) downloaded to
   `docs/` (user: "Download the necessary BSDL files as needed"). B12/PT27C = cell 671,

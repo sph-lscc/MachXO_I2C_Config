@@ -1,0 +1,26 @@
+open: 0 XCF file opened successfully.
+set: 0 pgr_program settings updated successfully.
+run: 0 pgr_program run completed successfully.
+==== programmer.log (new lines) ====
+			Lattice Semiconductor Corporation.
+			Radiant Programmer Radiant Software (64-bit) 2026.1.1.229.0  Patch Version(s) 34539 Encryption
+
+
+
+System Information:
+-----------------------------------------------------
+Linux LinuxBox 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+Begin of Operation : 12-10-2026 Thu 09:55:40
+Board with FTDI USB Host Chip detected.
+
+
+Frequency setting= 2727272 Hz
+Check configuration setup: Start.
+JTAG Chain Verification. No Errors.
+Check configuration setup: Successful.
+Device1 LFMXO4-110HC: Read Feature Row
+Execution time: 00 min : 01 sec
+Operation Done. No errors.
+Elapsed time: 00 min : 02 sec
+Operation: successful.
+End of Operation : 12-10-2026 Thu 09:55:48

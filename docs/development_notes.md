@@ -256,4 +256,21 @@ logs/t3_program_primary_a_tx.log program --jed lscc/primary_a/i2c_cfg_primary_a.
   0x0470, so the Feature Row still has to be programmed (step 2, over JTAG, O3).
 - No REFRESH sent: the device still runs nothing (blank SRAM) until step 3.
 
+Step 2 preparation, O3 (read-only):
+- `ispVM_031.xdf` (Programmer 2026.1.1, `MachNG`), device LFMXO4-110HC: the Feature Row is under
+  memory type `Advanced Security Keys Programming`, access mode `Feature Rows Programming`.
+- `XO4LF.svp` operations in that mode: `Read Feature Row` (Action 15), `Verify Feature Row` (98),
+  `Program Feature Row` (16) and `Update Feature Row` (17); both of the last two run FLASH_ENABLE
+  (offline), check the protection key, `FEATURE_ERASE`, then `FEATURE_PROGRAM_STATUS`, then
+  DISABLE. Over JTAG, `FEATURE_ERASE` is ISC_ERASE with operand 0x02 (Feature Row only; T2 used
+  0x0E), so CFG is untouched. `Erase Feature Row` (96) also erases CFG and is not used.
+- Chain files from the T2 file with only the memory type, access mode and operation changed:
+  [`scripts/xcf/t3_read_feature_row.xcf`](../scripts/xcf/t3_read_feature_row.xcf),
+  [`t3_program_feature_row.xcf`](../scripts/xcf/t3_program_feature_row.xcf),
+  [`t3_verify_feature_row.xcf`](../scripts/xcf/t3_verify_feature_row.xcf).
+- `Read Feature Row` run ([`logs/t3_read_feature_row.log`](../logs/t3_read_feature_row.log)):
+  `JTAG Chain Verification. No Errors`, `Operation: successful.` The protection-key check passed
+  without any setup filled in by a Programmer scan, so O3 is closed. The Programmer does not
+  print the value read.
+
 T4..T7 not run yet (design plan Section 5).
